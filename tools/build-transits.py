@@ -88,6 +88,65 @@ STATUS_RANK = {'exact': 0, 'applying': 1, 'separating': 2}
 # applying orbs in counted degrees (Sandra, 05.10.2026): fast planets 5, slow planets and Chiron 1, inside the sign
 FAST_ORB, SLOW_ORB = 5, 1
 
+# Rulers colour every hit text from the week of 21.12.2026 on (Sandra, 23.11.2026: "c", "b", "B", "B", "A"):
+# the two strongest rulers of the transiting planet's degree by weight (sign 5, exaltation 4, each of the three
+# triplicity rulers 1, Egyptian term 2, Chaldean face 1; modern and classical sign rulers both; roles add up),
+# never the planet itself, never the Moon (it changes degree every two hours; the next ruler moves up). Each ruler
+# is read at the start and at the end of the hit inside the week; the text goes from the first degree to the last.
+# The rulers are part of the key, so a text is only reused when the same rulers stand in the same degrees.
+RULERS_FROM = dt.date(2026, 12, 21)
+DOMICILE = [('Mars',), ('Venus',), ('Mercury',), ('Moon',), ('Sun',), ('Mercury',), ('Venus',), ('Mars', 'Pluto'),
+            ('Jupiter',), ('Saturn',), ('Saturn', 'Uranus'), ('Jupiter', 'Neptune')]
+EXALTATION = {0: 'Sun', 1: 'Moon', 3: 'Jupiter', 5: 'Mercury', 6: 'Saturn', 9: 'Mars', 11: 'Venus'}
+TRIPLICITY = {0: ('Sun', 'Jupiter', 'Saturn'), 1: ('Venus', 'Moon', 'Mars'),  # Dorotheus: day, night, participating
+              2: ('Saturn', 'Mercury', 'Jupiter'), 3: ('Venus', 'Mars', 'Moon')}
+TERMS = [  # Egyptian terms: (ruler, upper bound in degrees)
+    [('Jupiter', 6), ('Venus', 12), ('Mercury', 20), ('Mars', 25), ('Saturn', 30)],
+    [('Venus', 8), ('Mercury', 14), ('Jupiter', 22), ('Saturn', 27), ('Mars', 30)],
+    [('Mercury', 6), ('Jupiter', 12), ('Venus', 17), ('Mars', 24), ('Saturn', 30)],
+    [('Mars', 7), ('Venus', 13), ('Mercury', 19), ('Jupiter', 26), ('Saturn', 30)],
+    [('Jupiter', 6), ('Venus', 11), ('Saturn', 18), ('Mercury', 24), ('Mars', 30)],
+    [('Mercury', 7), ('Venus', 17), ('Jupiter', 21), ('Mars', 28), ('Saturn', 30)],
+    [('Saturn', 6), ('Mercury', 14), ('Jupiter', 21), ('Venus', 28), ('Mars', 30)],
+    [('Mars', 7), ('Venus', 11), ('Mercury', 19), ('Jupiter', 24), ('Saturn', 30)],
+    [('Jupiter', 12), ('Venus', 17), ('Mercury', 21), ('Saturn', 26), ('Mars', 30)],
+    [('Mercury', 7), ('Jupiter', 14), ('Venus', 22), ('Saturn', 26), ('Mars', 30)],
+    [('Mercury', 7), ('Venus', 13), ('Jupiter', 20), ('Mars', 25), ('Saturn', 30)],
+    [('Venus', 12), ('Jupiter', 16), ('Mercury', 19), ('Mars', 28), ('Saturn', 30)],
+]
+CHALDEAN = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon']
+RULER_IDS = {'Sun': 'SUN', 'Mercury': 'MERCURY', 'Venus': 'VENUS', 'Mars': 'MARS', 'Jupiter': 'JUPITER',
+             'Saturn': 'SATURN', 'Uranus': 'URANUS', 'Neptune': 'NEPTUNE', 'Pluto': 'PLUTO'}
+
+
+def top_rulers(name, deg):
+    """The two strongest rulers of a counted degree (0-359), without the planet itself and without the Moon."""
+    sign, d = deg // 30, deg % 30
+    weight, order = {}, []
+    def add(r, w):
+        if r not in weight:
+            order.append(r)
+        weight[r] = weight.get(r, 0) + w
+    for r in DOMICILE[sign]:
+        add(r, 5)
+    if sign in EXALTATION:
+        add(EXALTATION[sign], 4)
+    for r in TRIPLICITY[sign % 4]:
+        add(r, 1)
+    add(next(r for r, upper in TERMS[sign] if d < upper), 2)
+    add(CHALDEAN[(2 + deg // 10) % 7], 1)
+    cand = [r for r in order if r not in (name, 'Moon')]
+    cand.sort(key=lambda r: (-weight[r], order.index(r)))  # ties: the stronger dignity, listed first, wins
+    return [(r, weight[r]) for r in cand[:2]]
+
+
+def ruler_course(ruler, t_from, t_to):
+    """'Sun Sagittarius 22-Sagittarius 30', or 'Mars Virgo 8' when the ruler keeps its counted degree."""
+    pid = getattr(swe, RULER_IDS[ruler])
+    a, b = int(lon_at(t_from, pid) % 360), int(lon_at(t_to, pid) % 360)
+    first = f'{SIGNS[a // 30]} {a % 30 + 1}'
+    return f'{ruler} {first}' if a == b else f'{ruler} {first}-{SIGNS[b // 30]} {b % 30 + 1}'
+
 
 def text_key(name, fast, deg):
     # every planet by its single counted degree, the fast ones too (Sandra, 04.10.2026);
@@ -320,7 +379,14 @@ def week(monday, texts, moon_texts=None, lun_texts=None):
             key = None
         spans = [dict(x['span'], k=x['k']) for x in keep]
         exact_from = exacts[0]['span']['from'] if exacts else None
+        rulers = None
+        if key and monday >= RULERS_FROM:  # rulers colour the text (Sandra, 23.11.2026)
+            t_from = dt.datetime.fromisoformat(spans[0]['from']).replace(tzinfo=TZ).astimezone(dt.timezone.utc)
+            t_to = dt.datetime.fromisoformat(spans[-1]['to']).replace(tzinfo=TZ).astimezone(dt.timezone.utc)
+            rulers = [ruler_course(r, t_from, t_to) for r, _ in top_rulers(name, deg)]
+            key += ''.join(f'|{c}' for c in rulers)
         hits.setdefault(sun, []).append({
+            **({'rulers': rulers} if rulers else {}),
             'planet': name, 'deg': deg, 'aspect': asp, 'house': house, 'fast': fast, 'status': status,
             'orb': abs(main['k']), 'exactFrom': exact_from, 'key': key, 'spans': spans,
             'whole': spans[0]['from'] == local(start) and spans[-1]['to'] == local(end - dt.timedelta(seconds=1))})

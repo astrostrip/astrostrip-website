@@ -17,11 +17,11 @@ export default {
     after: "Wird aufgezogen, lacht am lautesten und denkt später in Ruhe darüber nach, was davon gestimmt hat.",
   },
   3: {
-    theme: "Teil von etwas Größerem. Bei diesem Grad geht es darum, sich selbst als Teil einer Gemeinschaft zu sehen und gerade dadurch Sinn und Halt zu finden.",
+    theme: "Teil von etwas Größerem. Bei diesem Grad geht es darum, sich weit über Familie und Heimatort hinaus zu Hause zu fühlen, etwa wenn man merkt, wie viel man mit Menschen an Orten gemeinsam hat, an denen man nie war. Das gibt dem Leben einen Sinn und macht einen sicher und stark.",
     growing: "Passt sich vielleicht an und tut, was Familie und Umfeld erwarten. Oder man tut so, als hätte die eigene Herkunft einem nichts zu sagen. In beiden Fällen fühlt man sich nicht richtig zugehörig, und das, was man selbst beitragen könnte, bleibt ungenutzt.",
-    grown: "Bleibt der eigenen Art treu und bringt sie dort ein, wo man herkommt und dazugehört. Man versteht, dass beide Seiten voneinander profitieren: Die Gemeinschaft gibt einem Halt, und man gibt ihr etwas, das nur man selbst geben kann. Daraus entstehen Sinn und innere Sicherheit.",
+    grown: "Bleibt sich treu und bringt die eigene Art in Familie und Gemeinschaft ein. Man versteht, dass beide Seiten gewinnen: Die Gemeinschaft gibt einem Halt, und man gibt ihr etwas, das sonst niemand geben könnte. Dazu fühlt man sich mit Menschen weit über den eigenen Kreis hinaus verbunden und weiß, wo der eigene Platz ist.",
     before: "Tut, was die Familie erwartet, und lästert dann bei jedem Familienfest darüber.",
-    after: "Geht den eigenen Weg und organisiert trotzdem das Straßenfest.",
+    after: "Geht den eigenen Weg, freut sich sogar auf Familienfeste und fühlt sich mit Menschen in der Ferne verbunden, denen dieselben Dinge wichtig sind.",
   },
   4: {
     theme: "Beide Seiten in sich verbinden. Bei diesem Grad geht es darum, in einer engen Zweierbeziehung die eigene weiche und die eigene tatkräftige Seite kennenzulernen und ins Gleichgewicht zu bringen. Dafür braucht es ungestörte Zeit zu zweit.",
@@ -53,14 +53,14 @@ export default {
   },
   8: {
     theme: "Begeisterung mit Vorsicht. Bei diesem Grad geht es darum, sich mit Feuer auf Neues einzulassen und dabei gut auf sich aufzupassen.",
-    growing: "Neigt dazu, sich auf alles Neue zu stürzen, vor allem um aufzufallen. Oder man macht nur halbherzig mit und tut interessiert. Beides geht nicht gut aus: Wer blind losrennt, ist schnell erschöpft oder überfordert, und wer nur halb dabei ist, kommt nicht voran.",
+    growing: "Neigt dazu, sich auf alles Neue zu stürzen, ohne vorher zu prüfen, worauf man sich einlässt. Oder man macht nur halbherzig mit und tut bloß interessiert. Rennt man blind los, steckt man mitten im Neuen, bevor man dafür bereit ist. Und merken andere, dass das Interesse nur gespielt ist, verlieren sie womöglich das Vertrauen in einen.",
     grown: "Ist voll dabei, wenn einen etwas wirklich begeistert, und spielt nie Interesse vor, das man nicht hat. Gleichzeitig weiß man, wie empfindlich man ist, und schützt sich, etwa indem man sich Rat holt oder genauer hinschaut. So wird aus jedem Neuanfang etwas, auf dem man aufbauen kann.",
     before: "Meldet sich am ersten aufregenden Tag für alles an und hat keine Ahnung, worauf man sich da eingelassen hat.",
     after: "Ist bei allem Neuen sofort Feuer und Flamme, liest den Vertrag aber zweimal.",
   },
   9: {
     theme: "Intuition. Bei diesem Grad geht es darum, auf die eigene innere Stimme zu hören und sie mit klarem Verstand zu verbinden, um das Gesamtbild zu erkennen.",
-    growing: "Verliert sich vielleicht in eigenen Fantasien oder will unbedingt wissen, was die Zukunft bringt, und tut dann nichts mit der Antwort. Das Bauchgefühl bleibt bloße Neugier, wenn man es nie prüft und nie danach handelt. Und wer vor allem sich selbst sieht, erkennt das größere Bild nicht.",
+    growing: "Achtet vielleicht so sehr darauf, wie man wirkt, dass man das Gesamtbild aus den Augen verliert. Dazu fragt man sich ständig, was die Zukunft bringt, tut aber nichts, um sie zu gestalten. So wird selbst aus einer guten Idee nie ein nächster Schritt.",
     grown: "Nimmt eine leise Ahnung ernst, prüft sie nüchtern und macht daraus einen konkreten nächsten Schritt. Man weiß: Wie man sich die Zukunft vorstellt, beeinflusst, wohin man geht. Deshalb nutzt man die Intuition nicht zum Grübeln, sondern um den eigenen Weg bewusst zu gestalten.",
     before: "Liest dreimal am Tag das Horoskop und wartet trotzdem, dass das Leben für einen entscheidet.",
     after: "Hat eine Ahnung, prüft die Fakten und legt dann tatsächlich los.",
@@ -101,8 +101,8 @@ export default {
     after: "Tut nicht so, als stünde man über allem Verlangen, und braucht trotzdem keine Beziehung, um sich ganz zu fühlen.",
   },
   15: {
-    theme: "Das Besondere im Gewöhnlichen. Bei diesem Grad geht es darum, auch alltägliche Aufgaben mit Sorgfalt und Hingabe zu erledigen und gerade darin Erfüllung zu finden.",
-    growing: "Erledigt den Alltag womöglich nur noch aus Pflicht oder Bequemlichkeit und findet ihn langweilig. Von außen sieht das vielleicht nach Erfolg aus, mit gutem Job und geregeltem Leben. Innerlich hat man aber das Gefühl, dass sich nichts bewegt.",
+    theme: "Immer mehr man selbst. Bei diesem Grad geht es darum, ganz man selbst zu sein, erst nur für Momente, dann immer länger. Der Weg dahin führt mitten durch den Alltag: das ganze Leben als kostbar behandeln und auch die kleinste Aufgabe mit Sorgfalt erledigen.",
+    growing: "Erledigt die täglichen Aufgaben womöglich nur noch aus Pflicht oder Bequemlichkeit und findet sie langweilig. Von außen sieht dieses Leben vielleicht nach Erfolg aus, mit gutem Job und geregeltem Leben. Innerlich hat man aber das Gefühl, sich nicht mehr weiterzuentwickeln.",
     grown: "Nimmt gerade die gewöhnlichen Aufgaben ernst und macht sie so gut, wie man kann. Mit der Zeit wird dieses Können Teil des eigenen Charakters, und man ruht in sich. Dann muss man nichts Besonderes mehr leisten, um zufrieden zu sein, und das Leben fühlt sich auch an einem ganz normalen Dienstag gut an.",
     before: "Schleppt sich durch den Job, der die Miete zahlt, und nennt ihn jeden Sonntagabend „ganz okay“.",
     after: "Kocht, arbeitet und räumt mit derselben Sorgfalt auf. Es sieht mühelos aus, aber dahinter steckt viel Übung.",
@@ -124,7 +124,7 @@ export default {
   18: {
     theme: "Der eigene Rhythmus. Bei diesem Grad geht es darum, den Wechsel zwischen Tun und Ausruhen zu finden, der einem guttut, und die Pausen zum Nachdenken zu nutzen.",
     growing: "Neigt dazu, ständig im Einsatz zu sein und sich keine Pause zu gönnen, oder in völlige Untätigkeit zu fallen. Probleme wiederholen sich immer wieder, wenn man sich nie die Zeit nimmt zu fragen, warum. So steckt man in derselben Krise fest, Jahr für Jahr.",
-    grown: "Plant Ruhezeiten so fest ein wie jeden anderen Termin und denkt in diesen Pausen Dinge zu Ende. Man folgt nicht jedem spontanen Impuls, unterdrückt aber auch keinen. Mit der Zeit kennt man den eigenen Rhythmus und weiß, wann es Zeit ist, Gas zu geben, und wann, loszulassen.",
+    grown: "Plant Ruhezeiten so fest ein wie jeden anderen Termin und denkt in diesen Pausen darüber nach, was immer wieder schiefläuft. Folgt nicht jedem spontanen Impuls, schiebt aber auch nicht jeden beiseite. Lernt mit der Zeit den eigenen Rhythmus kennen und spürt, wann Zeit zum Loslegen ist und wann Zeit zum Ausruhen.",
     before: "Hat jeden Frühling denselben Burn-out und nennt es Pech.",
     after: "Trägt Pausen in den Kalender ein wie Meetings, und die Frühlingskrise ist seitdem ausgeblieben.",
   },
@@ -143,8 +143,8 @@ export default {
     after: "Steht als Erstes mit Suppe vor deiner Tür, wenn du krank bist, und erwähnt es nie wieder.",
   },
   21: {
-    theme: "An Herausforderungen wachsen. Bei diesem Grad geht es darum, sich mit anderen zu messen, um die eigenen Stärken und Schwächen kennenzulernen.",
-    growing: "Neigt dazu, blind gegen jeden zu kämpfen, der einem Grenzen setzt, und Kraft an Streit zu verschwenden, der nichts bringt. Konkurrenz erlebt man oft als Angriff, nicht als Chance, besser zu werden. Jeder Sieg muss neu bewiesen werden, und jede Niederlage fühlt sich an wie das Ende.",
+    theme: "An Herausforderungen wachsen. Bei diesem Grad geht es darum, sich mit anderen zu messen und dabei mal zu gewinnen und mal zu verlieren. Mit jedem Kräftemessen lernt man die eigenen Stärken und Schwächen besser kennen und erfährt, dass kein Sieg endgültig ist.",
+    growing: "Neigt dazu, sich gegen alle aufzulehnen, die einem Grenzen setzen, ob sich der Kampf lohnt oder nicht. Wer stärker ist, erscheint einem leicht als Feind statt als Chance, selbst besser zu werden. Die eigene Kraft geht dann in Kämpfe, die nichts bringen, statt dass man von jemandem lernt, der einen wirklich fordert.",
     grown: "Sucht sich bewusst Aufgaben und Menschen, die einen fordern, und sieht Konkurrenz nicht als Bedrohung. Dabei lernt man genau, wo man stark ist und wo nicht. Dieses Wissen gibt Selbstvertrauen, egal ob man gerade gewinnt oder verliert.",
     before: "Legt sich aus Prinzip mit jeder Führungskraft an und wechselt jedes Jahr den Job.",
     after: "Bittet um die härteste Kritik im Raum und weiß danach genau, wo man steht.",
@@ -164,8 +164,8 @@ export default {
     after: "Sagt früh Nein, erkennt, was in dem einen echten Projekt steckt, und zieht es in aller Ruhe durch.",
   },
   24: {
-    theme: "Großzügigkeit. Bei diesem Grad geht es darum, sich nicht arm zu fühlen, sondern gern und ohne Hintergedanken zu geben und anzunehmen und eine Gelegenheit zu ergreifen, wenn sie sich bietet.",
-    growing: "Hält womöglich aus Angst, zu kurz zu kommen, alles fest, auch wenn eigentlich genug da ist. Oder man gibt zwar, macht aber eine große Sache daraus, um bewundert zu werden. In beiden Fällen fühlt man sich innerlich arm.",
+    theme: "Offen für das, was das Leben bietet. Bei diesem Grad geht es darum, leise Hinweise und Gelegenheiten wahrzunehmen und zu nutzen, etwa einen plötzlichen Einfall, einen Zufall oder eine unerwartete Begegnung. Wer weitergibt, was so zu einem kommt, etwa Zeit, Hilfe oder einen guten Tipp, fühlt sich reich, unabhängig vom Kontostand.",
+    growing: "Fühlt sich vielleicht arm, egal wie viel da ist, und hält aus Angst, zu kurz zu kommen, alles fest. Oder man gibt zwar, aber vor allem, um dafür bewundert zu werden.",
     grown: "Achtet auf Zufälle und Gelegenheiten und greift zu, wenn sich eine Chance bietet. Man teilt gern und ohne Hintergedanken, mit offenen Händen. Wer so großzügig lebt, fühlt sich reich, und das Glück kommt oft hinterher.",
     before: "Teilt jede Rechnung auf den Cent genau und fühlt sich trotzdem pleite.",
     after: "Übernimmt immer die Rechnung, macht kein Aufhebens darum und hat sich irgendwie nie pleite gefühlt.",
@@ -200,9 +200,9 @@ export default {
   },
   29: {
     theme: "Wertschätzung aussprechen. Bei diesem Grad geht es darum, sich als Teil eines großen Ganzen zu fühlen und mit Bewunderung, Dank und Hingabe das eigene Leben und das der anderen schöner zu machen.",
-    growing: "Rutscht vielleicht in zynisches Gerede, macht leere Komplimente oder belügt sich selbst, weil es bequemer ist. Man merkt womöglich nicht, wie sehr die eigenen Worte die Stimmung prägen. Mit der Zeit wird die eigene Welt dadurch kleiner und freudloser.",
+    growing: "Stimmt manchmal in zynisches Gerede ein oder macht leere statt ehrlich gemeinter Komplimente. Wie sehr solche Worte die Stimmung um einen herum prägen, merkt man selbst kaum. Je zynischer man redet, desto gedrückter fühlt man sich und desto schwerer fällt es, mit Problemen fertigzuwerden.",
     grown: "Sagt laut, was man liebt, bewundert und wofür man dankbar ist. Echte Wertschätzung bestimmt den Ton, und zynischen Gesprächen geht man aus dem Weg. Man weiß um den eigenen Platz im Ganzen und trägt mit dem, was man sagt und tut, dazu bei, dass es schöner wird.",
-    before: "Verdreht bei jeder Lästerrunde im Büro mit die Augen und wundert sich, warum sich alles so leer anfühlt.",
+    before: "Lästert im Büro bei jeder Gelegenheit mit und rechnet mit dem Schlimmsten, sobald es in einem Projekt hakt.",
     after: "Macht echte Komplimente, nie Schmeicheleien, und geht, sobald das Gespräch zynisch wird.",
   },
   30: {

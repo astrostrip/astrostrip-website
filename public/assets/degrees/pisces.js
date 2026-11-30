@@ -108,7 +108,7 @@ export default {
   },
   16: {
     theme: "Inspiration in stillness. This degree is about getting quiet, being fully in the moment, and finding good ideas for real problems in that calm.",
-    growing: "Tends to get lost in lovely inner images that have nothing to do with everyday problems. Or they think they’re cleverer than others and look down on people who are less skilled. Inspiration that doesn’t help in real life stays a pleasant daydream.",
+    growing: "Tends to get lost in daydreams that have nothing to do with everyday problems, so their inspiration doesn’t help in real life. Or they think they’re cleverer than others and look down on people who are less skilled.",
     grown: "goes quiet, settles into the here and now, and lets ideas come instead of forcing them. They put what comes to them to practical use, especially with very concrete problems. That way they meet even unusual situations calmly and imaginatively, and keep finding surprising solutions.",
     before: "talks about intuition all the time, but stands there helpless when the moving van cancels the night before the move.",
     after: "sits down quietly for a moment when the moving van cancels, then comes up with the idea of moving the furniture with three cargo bikes borrowed from the neighbors.",
@@ -156,7 +156,7 @@ export default {
     after: "treats the waiter, the neighbor and the boss the way they'd want to be treated themselves.",
   },
   23: {
-    theme: "Sensitive and clear. This degree is about noticing how much people suffer and how confused they often are, while keeping a clear head yourself, because committing to anything with passion also makes you vulnerable.",
+    theme: "Sensitive and clear. This degree is about noticing how much other people suffer and how confused they often are, without letting their pain drag you down. The more wholeheartedly you care, the more vulnerable you are, and the more you need a clear head.",
     growing: "Tends to believe every hopeful promise and trust an untested gut feeling over everything else. If they’re very sensitive, they take on other people’s worries, confusion and gloom completely unfiltered. In the end they can’t tell their own thoughts and feelings from everyone else’s.",
     grown: "sees how many people are suffering and unsure, and helps without getting caught up in their confusion. They check what they sense before they believe it. And they consciously choose what to focus on, because they know that’s exactly what shapes their reality.",
     before: "falls for every wellness guru's promise and trusts their gut over every fact.",

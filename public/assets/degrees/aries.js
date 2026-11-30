@@ -16,11 +16,11 @@ export default {
     after: "gets teased, laughs the loudest, and later thinks quietly about which part of it was true.",
   },
   3: {
-    theme: "Part of something bigger. This degree is about seeing yourself as part of a community and finding meaning and security in exactly that.",
+    theme: "Part of something bigger. This degree is about feeling at home far beyond your family and hometown, for example when you notice how much you share with people in places you have never been. That gives your life meaning and makes you feel secure and strong.",
     growing: "May fit in and do what family and the people around them expect. Or they act as if where they come from has nothing to say to them. Either way they never quite feel they belong, and what they could contribute goes unused.",
-    grown: "stays true to who they are and brings that into the place they come from and belong to. They understand that both sides gain: the community gives them support, and they give it something only they can give. That brings a sense of meaning and inner security.",
+    grown: "stays true to who they are and brings that into their family and community. They understand that both sides gain: the community gives them support, and they offer it something no one else could. They also feel connected to people far beyond their own circle, and they know where their place is.",
     before: "does what the family expects, then complains about it at every family gathering.",
-    after: "goes their own way and still organizes the street party.",
+    after: "goes their own way, actually looks forward to family gatherings, and feels connected to people far away who care about the same things as they do.",
   },
   4: {
     theme: "Bringing both sides together. This degree is about getting to know your soft side and your active side in a close relationship and finding a balance between them. That takes time alone together, without interruptions.",
@@ -52,14 +52,14 @@ export default {
   },
   8: {
     theme: "Enthusiasm with care. This degree is about throwing yourself into something new with passion while looking after yourself.",
-    growing: "Tends to jump at everything new, mostly to get noticed. Or they only half join in and pretend to be interested. Neither goes well: rushing in blindly leaves them exhausted or overwhelmed, and being only half in gets them nowhere.",
+    growing: "Tends to jump at everything new without stopping to check what they are getting into. Or they join in half-heartedly and only pretend to be interested. Rushing in leaves them exposed before they are ready, and people may notice the pretended interest and stop trusting them.",
     grown: "goes all in when something truly excites them and never fakes interest they don’t have. At the same time they know how sensitive they are and protect themselves, for example by asking for advice or taking a closer look first. That way every new start becomes something they can build on.",
     before: "signs up for everything on the first exciting day with no idea what they’ve gotten into.",
     after: "is fired up about anything new right away, but reads the contract twice.",
   },
   9: {
     theme: "Intuition. This degree is about listening to your inner voice and combining it with a clear head to see the whole picture.",
-    growing: "May get lost in their own fantasies or desperately want to know what the future holds, then do nothing with the answer. Their gut feeling stays mere curiosity if they never check it and never act on it. And as long as they mainly see themselves, they miss the bigger picture.",
+    growing: "May care so much about how they come across that they lose sight of the bigger picture. They also keep asking what tomorrow will bring without ever doing anything to shape it. So even a good idea never turns into a next step.",
     grown: "takes a quiet hunch seriously, checks it with a sober mind, and turns it into a concrete next step. They know that how they picture the future shapes where they go. So they don’t use intuition to brood, but to shape their path on purpose.",
     before: "reads their horoscope three times a day and still waits for life to decide for them.",
     after: "has a hunch, checks the facts, and then actually gets going.",
@@ -100,8 +100,8 @@ export default {
     after: "doesn’t pretend to be above desire, and still doesn’t need a relationship to feel whole.",
   },
   15: {
-    theme: "The special in the ordinary. This degree is about doing everyday tasks with care and devotion, and finding fulfillment in exactly that.",
-    growing: "May get through daily life out of duty or habit and find it boring. From the outside it may look like success, with a good job and an orderly life. Inside, though, it feels like nothing is moving.",
+    theme: "More and more yourself. This degree is about being fully yourself, at first only for moments, then for longer and longer stretches. The way there runs through ordinary life: treating all of it as precious and doing even the smallest task with care.",
+    growing: "May treat daily life as nothing more than a duty or a way to feel safe and comfortable, and find it boring. From the outside their life may look like success, with a good job and an orderly life. Inside, though, they feel they are no longer developing.",
     grown: "takes ordinary tasks seriously and does them as well as they can. Over time that skill becomes part of their character, and they feel settled in themselves. Then they don’t need to achieve anything special to be content, and life feels good even on a completely normal Tuesday.",
     before: "drags themselves through the job that pays the rent and calls it “fine” every Sunday night.",
     after: "cooks, works and tidies up with the same care. It looks effortless, but there’s a lot of practice behind it.",
@@ -123,7 +123,7 @@ export default {
   18: {
     theme: "Your own rhythm. This degree is about finding the balance between doing and resting that works for you, and using breaks to think things through.",
     growing: "Tends to be always on the go and never take a break, or slump into doing nothing at all. The same problems keep coming back if they never take the time to ask why. So they stay stuck in the same crisis, year after year.",
-    grown: "schedules downtime as firmly as any other appointment and uses those breaks to think things through. They don’t follow every sudden impulse, but they don’t suppress any either. Over time they know their own rhythm and can tell when it’s time to push and when it’s time to let go.",
+    grown: "schedules downtime as firmly as any other appointment and uses those breaks to think through what keeps going wrong. They don’t act on every sudden impulse, and they don’t push every one away either. Over time they come to know their own rhythm and can tell when it’s time to get going and when it’s time to rest.",
     before: "has the same burnout every spring and calls it bad luck.",
     after: "puts breaks in the calendar like meetings, and the spring crisis hasn’t come back since.",
   },
@@ -142,8 +142,8 @@ export default {
     after: "is the first one at your door with soup when you’re sick, and never mentions it again.",
   },
   21: {
-    theme: "Growing through challenge. This degree is about measuring yourself against others to learn your own strengths and weaknesses.",
-    growing: "Tends to fight blindly against anyone who sets them limits and waste energy on conflicts that lead nowhere. They may experience competition as an attack, not as a chance to get better. Every win has to be proven again, and every loss feels like the end.",
+    theme: "Growing through challenge. This degree is about measuring yourself against others, sometimes winning and sometimes losing. With each contest you learn more about your own strengths and weaknesses, and you find out that no win is ever final.",
+    growing: "Tends to rebel against anyone who sets limits on them, whether or not the fight is worth it. They may treat a strong rival as an enemy rather than as a chance to improve. Their energy then goes into battles that lead nowhere instead of into learning from someone who really challenges them.",
     grown: "deliberately looks for tasks and people that challenge them and doesn’t see competition as a threat. Along the way they learn exactly where they’re strong and where they’re not. That knowledge gives them confidence, whether they’re winning or losing right now.",
     before: "picks a fight with every manager on principle and changes jobs every year.",
     after: "asks for the toughest feedback in the room and knows exactly where they stand afterward.",
@@ -163,8 +163,8 @@ export default {
     after: "says no early, sees what the one real project holds, and quietly sees it through.",
   },
   24: {
-    theme: "Generosity. This degree is about not feeling poor, giving and receiving gladly and without ulterior motives, and taking an opportunity when it comes up.",
-    growing: "May hold on to everything for fear of missing out, even when there’s actually enough. Or they do give, but make a big deal of it to be admired. Either way they feel poor inside.",
+    theme: "Open to what life offers. This degree is about noticing the quiet hints and chances life sends you, such as a sudden idea, a coincidence or an unexpected meeting, and taking them up. Passing on what comes to you, whether that is time, help or a good tip, makes you feel rich, whatever your bank balance says.",
+    growing: "May feel poor however much they have, and so hold on to everything for fear of going without. Or they do give, but mainly so that others will admire them for it.",
     grown: "pays attention to coincidences and openings and grabs a chance when it comes. They share gladly and with no strings attached, with open hands. Living that generously makes them feel rich, and luck often follows.",
     before: "splits every bill down to the cent and still feels broke.",
     after: "always picks up the check, never makes a thing of it, and somehow has never felt broke.",
@@ -199,9 +199,9 @@ export default {
   },
   29: {
     theme: "Expressing appreciation. This degree is about feeling part of something bigger and making your own life and other people’s more beautiful through admiration, gratitude and devotion.",
-    growing: "May slip into cynical talk, empty compliments or comfortable self-deception. They might not notice how much their words shape the mood. Over time their world gets smaller and more joyless because of it.",
+    growing: "May join in cynical talk or hand out empty compliments instead of honest ones. They might not notice how much these words shape the mood around them. The more cynical the talk, the gloomier they feel, and the harder it gets to deal with difficult situations.",
     grown: "says out loud what they love, admire and are grateful for. Real appreciation sets the tone, and they stay out of cynical conversations. They know their place in the bigger whole and, through what they say and do, help make it more beautiful.",
-    before: "rolls their eyes along with every office gossip session and wonders why everything feels so empty.",
+    before: "joins in every bit of office gossip and expects the worst as soon as a project hits a snag.",
     after: "gives real compliments, never flattery, and leaves as soon as the conversation turns cynical.",
   },
   30: {

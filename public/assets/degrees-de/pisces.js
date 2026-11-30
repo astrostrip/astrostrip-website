@@ -109,7 +109,7 @@ export default {
   },
   16: {
     theme: "Eingebung in der Stille. Bei diesem Grad geht es darum, ruhig zu werden, ganz im Moment anzukommen und aus dieser Ruhe gute Einfälle für echte Probleme zu gewinnen.",
-    growing: "Neigt dazu, sich in schönen inneren Vorstellungen zu verlieren, die mit den Problemen im Alltag nichts zu tun haben. Oder man hält sich für klüger als andere und schaut auf weniger geschickte Menschen herab. Eingebungen, die im echten Leben nicht weiterhelfen, bleiben angenehme Tagträume.",
+    growing: "Neigt dazu, sich in Tagträumen zu verlieren, die mit den Problemen im Alltag nichts zu tun haben, sodass die eigenen Eingebungen im echten Leben nicht weiterhelfen. Oder man hält sich für klüger als andere und schaut auf weniger geschickte Menschen herab.",
     grown: "Wird still, kommt ganz im Hier und Jetzt an und lässt Ideen kommen, statt sie zu erzwingen. Was einem dabei einfällt, setzt man praktisch ein, gerade bei ganz konkreten Problemen. So begegnet man auch ungewöhnlichen Situationen gelassen und mit Fantasie und findet immer wieder überraschende Lösungen.",
     before: "Redet ständig von Intuition, steht aber ratlos da, als am Abend vor dem Umzug der Transporter absagt.",
     after: "Setzt sich kurz in Ruhe hin, als der Transporter absagt, und hat dann die Idee, die Möbel mit drei geliehenen Lastenrädern aus der Nachbarschaft zu bringen.",
@@ -157,7 +157,7 @@ export default {
     after: "Behandelt die Bedienung, die Nachbarschaft und die Chefetage so, wie man selbst behandelt werden möchte.",
   },
   23: {
-    theme: "Empfindsam und klar. Bei diesem Grad geht es darum wahrzunehmen, wie sehr Menschen leiden und wie verwirrt sie oft sind, und dabei selbst einen klaren Kopf zu behalten, denn wer sich mit Leidenschaft auf etwas einlässt, macht sich auch verletzlich.",
+    theme: "Empfindsam und klar. Bei diesem Grad geht es darum, wahrzunehmen, wie sehr andere leiden und wie verwirrt sie oft sind, ohne sich von ihrem Leid herunterziehen zu lassen. Je mehr man sich mit ganzem Herzen auf andere einlässt, desto verletzlicher wird man und desto mehr braucht man einen klaren Kopf.",
     growing: "Neigt dazu, jedem hoffnungsvollen Versprechen zu glauben und einem ungeprüften Bauchgefühl mehr als allem anderen zu vertrauen. Ist man sehr empfindsam, übernimmt man die Sorgen, die Verwirrung und die düstere Stimmung anderer ungefiltert. Am Ende weiß man selbst nicht mehr, was man denkt und fühlt.",
     grown: "Sieht, wie viele Menschen leiden und verunsichert sind, und hilft, ohne sich von deren Durcheinander mitreißen zu lassen. Man prüft, was man spürt, bevor man es glaubt. Und man wählt bewusst, worauf man die eigene Aufmerksamkeit richtet, weil man weiß, dass genau das die eigene Wirklichkeit prägt.",
     before: "Fällt auf jedes Versprechen aus der Wellness-Szene herein und vertraut dem Bauchgefühl mehr als jeder Tatsache.",
