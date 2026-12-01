@@ -846,7 +846,7 @@ console.log('newsletter ok');
     assert.ok(cj.includes("if (choice() !== 'all' && cookie(ID) !== null) setCookie(ID, '', 0);"), 'a number without valid consent is deleted');
     assert.ok(cj.includes("referrerPolicy: 'no-referrer'"), 'the thanks page address (order number) never travels with a count');
     assert.ok(cj.includes("[['all', T.all], ['necessary', T.necessary]].forEach"), 'two buttons, same element and class');
-    assert.ok(/all: 'Alle zustimmen', necessary: 'Nur notwendige'/.test(cj) && /all: 'Accept all', necessary: 'Necessary only'/.test(cj));
+    assert.ok(/all: 'Alle zustimmen', necessary: 'Ablehnen'/.test(cj) && /all: 'Accept all', necessary: 'Reject'/.test(cj));
     for (const p of ['index', 'order', 'thanks', 'transit-weekly', 'newsletter', 'guide', 'degrees', 'datenschutz', 'impressum', 'terms', 'cancellation', 'withdraw', 'cancel',
       'de/index', 'de/order', 'de/thanks', 'de/transit-weekly', 'de/newsletter', 'de/guide', 'de/degrees']) {
       const h = readFileSync(new URL(`../public/${p}.html`, import.meta.url), 'utf8');
