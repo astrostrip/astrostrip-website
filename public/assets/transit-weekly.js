@@ -65,6 +65,19 @@ if (params.get('cancelled')) $('#cancelled').hidden = false;
 if (/^AS-\d{8}-[A-Z0-9]{5}$/.test(params.get('order') || '')) $('#base-order').value = params.get('order');
 form.addEventListener('change', update);
 update();
+// counter (Sandra, 01.12.2026): the server counts the booking page and the step to Stripe itself. Only with cookie consent
+// (assets/consent.js sends nothing without it): the first touch of each form section, once per page; never what is typed
+{ const SECTIONS = [['.transit-add', 'areas'], ['.consents', 'consents']];
+  const seen = new Set();
+  const reached = e => {
+    const hit = SECTIONS.find(([sel]) => e.target.closest?.(sel));
+    const section = hit ? hit[1] : 'details';
+    if (seen.has(section)) return;
+    seen.add(section);
+    window.astrostripStat?.({ event: 'form', kind: 'tw', section });
+  };
+  form.addEventListener('focusin', reached);
+  form.addEventListener('change', reached); } // Safari does not focus checkboxes and radios on click
 
 form.addEventListener('submit', async e => {
   e.preventDefault();

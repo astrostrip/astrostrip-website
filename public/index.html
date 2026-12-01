@@ -34,6 +34,7 @@
   <link rel="preload" href="fonts/playfair-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="assets/lang.js" data-redirect></script><!-- EN/DE switch and language choice -->
   <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/consent.js"></script><!-- cookie banner and the counter (Sandra, 01.12.2026) -->
 </head>
 <body>
   <header class="site-header">
@@ -261,7 +262,7 @@
         </div>
         <div>
           <h3 class="sub-title">Your data stays yours</h3>
-          <p>The chart is calculated right here in your browser. Your birth data never leaves your device and is not stored. No cookies, no tracking: we only keep anonymous counts of visits, clicks on the sample readings and calculations.</p>
+          <p>The chart is calculated right here in your browser. Your birth data never leaves your device and is not stored. To see how visitors find us, our server counts without cookies: visits (including which Instagram or TikTok post they came from), newsletter signups and the steps of an order. We set a cookie with a random number only if you agree in the cookie notice; then we also count that the calculator is used (never your birth data), which sample readings you click and how far you get in the order form, and we can see after how many visits the same person orders.</p>
         </div>
       </div>
     </section>
@@ -305,7 +306,7 @@
         </details>
         <details class="faq-item">
           <summary>What happens to my data?</summary>
-          <p>The free calculator runs in your browser: your birth data never leaves your device and is not stored. When you order, we use your birth data only to write your strip; Stripe handles the payment and never sees your birth data. We delete your birth data and your answers to the questions about your life three months after delivery. If you book Transit Weekly, we delete your birth data and answers three months after the weekly texts of your last booking are written. We delete your Transit Weekly booking itself (your email, the life areas you chose and the time zone of where you live, but not the place itself) two weeks after your Transit Weekly ends. To see how visitors find us (Instagram, TikTok or elsewhere) and how the calculator is used, the site counts anonymously: visits (by source, country and page language), clicks on the sample readings and calculations in the free calculator (by country and time of day). For the count, no cookies are set, no profile is built and no IP address is stored; here, your IP address is used only to estimate your country. If you pick English or German with the EN/DE button, your browser remembers that choice; it never leaves your device. Everything else is in the <a href="datenschutz.html">privacy notice</a>.</p>
+          <p>The free calculator runs in your browser: your birth data never leaves your device and is not stored. When you order, we use your birth data only to write your strip; Stripe handles the payment and never sees your birth data. We delete your birth data and your answers to the questions about your life three months after delivery. If you book Transit Weekly, we delete your birth data and answers three months after the weekly texts of your last booking are written. We delete your Transit Weekly booking itself (your email, the life areas you chose and the time zone of where you live, but not the place itself) two weeks after your Transit Weekly ends. We want to see how visitors find us (Instagram, TikTok or elsewhere), how the calculator is used and how many go on to order. So our server counts visits to the home page (split by the route you took, your country and the language you read the site in), newsletter and guide signups, and the steps of an order up to the thank-you page after payment. Your birth data, name, email address and order number are never stored for this. For the count, we do not store your IP address; our hosting provider Cloudflare only estimates your country from it. We set a cookie for the count only if you choose “Accept all” in the cookie notice: then we also count that the free calculator is used (never your birth data), which sample readings you click and how far you get in the order form, and the random number in the cookie shows us after how many visits someone orders. You can change your choice at any time under “Cookie settings” at the bottom of every page. If you pick English or German with the EN/DE button, your browser remembers that choice; it never leaves your device. Everything else is in the <a href="datenschutz.html">privacy notice</a>.</p>
         </details>
         <details class="faq-item">
           <summary>What do I need to order?</summary>
@@ -351,7 +352,7 @@
       <a href="terms.html">AGB · Terms</a>
       <a href="cancellation.html">Widerrufsbelehrung · Cancellation policy</a>
       <a class="withdraw-link" href="withdraw.html">Vertrag widerrufen · Withdraw from contract</a>
-    <a href="cancel.html">Verträge hier kündigen · Cancel contracts here</a></nav>
+    <a href="cancel.html">Verträge hier kündigen · Cancel contracts here</a><button type="button" class="cookie-settings" data-cookie-settings>Cookie-Einstellungen · Cookie settings</button></nav>
     <p class="credits">Chart calculation: Swiss Ephemeris &copy; Astrodienst AG, used under the AGPL-3.0; source code: see legal notice. Place data: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>, CC BY 4.0. Typeface: Playfair Display, SIL Open Font License.</p>
   </footer>
 
@@ -410,24 +411,27 @@
     })();
   </script>
   <script>
-    // anonymous counter (no cookie, no id, nothing stored in the browser): one visit by source and page language, and clicks
-    // on the three sample tabs. Only the category goes to /api/stat; failures are silently ignored.
+    // The visit itself is counted by the server when it serves this page (worker.js countPage; Sandra, 01.12.2026
+    // „b) Mittelweg“). This script only cleans the address bar, and with cookie consent (assets/consent.js sends nothing
+    // without it) reports clicks on the three sample tabs and, on "Accept all", the link of this visit.
     (function () {
-      if (window.astrostripLangRedirect) return; // sent on to /de/ by assets/lang.js, counted there
-      function stat(body) {
-        try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {}); } catch (e) {}
-      }
-      var src = 'direct';
+      if (window.astrostripLangRedirect) return; // sent on to /de/ by assets/lang.js
+      function stat(body) { if (window.astrostripStat) window.astrostripStat(body); }
+      var src = 'direct', tag = '';
       try {
         var q = new URLSearchParams(location.search).get('src');
         var ref = document.referrer ? new URL(document.referrer).hostname : '';
-        if (q === 'ig' || q === 'tt') src = q;
+        // a post can have its own link, e.g. ?src=ig-leo (Sandra, 01.12.2026): source "ig", tag "leo"
+        var m = q && q.match(/^(ig|tt)(?:-([a-z0-9-]{1,30}))?$/);
+        if (m) { src = m[1]; tag = m[2] || ''; }
         else if (/(^|\.)instagram\.com$/.test(ref)) src = 'ig';
         else if (/(^|\.)tiktok\.com$/.test(ref)) src = 'tt';
         // drop ?src from the address bar, so a copied or shared link is not counted as Instagram/TikTok again
         if (q !== null) { var u = new URL(location.href); u.searchParams.delete('src'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
       } catch (e) {}
-      stat({ event: 'visit', src: src, lang: document.documentElement.lang === 'de' ? 'de' : 'en' }); // page language (Sandra, 19.10.2026)
+      // this visit's link, in memory only: if the cookie notice is answered with "Accept all" on this page, consent.js sends
+      // it with the consent, because this first visit itself was counted before there was a number (Soraya, 01.12.2026)
+      window.astrostripFrom = src + (tag ? '-' + tag : '');
       ['mini', 'maxi', 'ultra'].forEach(function (card) {
         var b = document.getElementById('tab-' + card);
         if (b) b.addEventListener('click', function () { stat({ event: 'click', card: card }); });

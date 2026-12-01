@@ -36,6 +36,7 @@
   <link rel="preload" href="../fonts/playfair-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="../assets/lang.js"></script><!-- EN/DE switch and language choice -->
   <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/consent.js"></script><!-- cookie banner and the counter (Sandra, 01.12.2026) -->
 </head>
 <body>
   <header class="site-header">
@@ -263,7 +264,7 @@
         </div>
         <div>
           <h3 class="sub-title">Deine Daten gehören dir</h3>
-          <p>Das Horoskop wird direkt hier in deinem Browser berechnet. Deine Geburtsdaten verlassen dein Gerät nicht und werden nicht gespeichert. Keine Cookies, kein Tracking: Wir zählen nur anonym Besuche, Klicks auf die Beispiel-Readings und Berechnungen.</p>
+          <p>Das Horoskop wird direkt hier in deinem Browser berechnet. Deine Geburtsdaten verlassen dein Gerät nicht und werden nicht gespeichert. Um zu sehen, wie Besucherinnen zu uns finden, zählt unser Server ohne Cookies Besuche (auch über welchen Instagram- oder TikTok-Post), Anmeldungen zum Newsletter und die Schritte einer Bestellung. Ein Cookie mit einer Zufallsnummer setzen wir nur, wenn du im Cookie-Hinweis zustimmst; dann zählen wir auch, dass der Rechner benutzt wird (nie deine Geburtsdaten), welche Beispiel-Readings du anklickst und wie weit du im Bestellformular kommst, und sehen, nach wie vielen Besuchen dieselbe Person bestellt.</p>
         </div>
       </div>
     </section>
@@ -307,7 +308,7 @@
         </details>
         <details class="faq-item">
           <summary>Was passiert mit meinen Daten?</summary>
-          <p>Der kostenlose Rechner läuft in deinem Browser: Deine Geburtsdaten verlassen dein Gerät nicht und werden nicht gespeichert. Wenn du bestellst, verwenden wir deine Geburtsdaten nur, um deinen Strip zu schreiben; Stripe wickelt die Zahlung ab und bekommt deine Geburtsdaten nie zu sehen. Deine Geburtsdaten und deine Antworten auf die Fragen zu deinem Leben löschen wir drei Monate nach der Lieferung. Buchst du Transit Weekly, löschen wir Geburtsdaten und Antworten drei Monate, nachdem die Wochentexte deiner letzten Buchung geschrieben sind. Die Buchung selbst (deine E-Mail-Adresse, die gewählten Lebensbereiche und die Zeitzone deines Wohnorts, aber nicht den Ort selbst) löschen wir zwei Wochen nach dem Ende deines Transit Weekly. Um zu sehen, wie Besucherinnen zu uns finden (über Instagram, TikTok oder auf anderem Weg) und wie der Rechner genutzt wird, zählt die Seite anonym: Besuche (nach Herkunft, Land und Sprache der Seite), Klicks auf die Beispiel-Readings und Berechnungen im kostenlosen Rechner (nach Land und Uhrzeit). Für die Zählung werden keine Cookies gesetzt, kein Profil gebildet und keine IP-Adresse gespeichert; aus deiner IP-Adresse wird dafür nur das Land geschätzt. Wählst du über den Knopf EN/DE Englisch oder Deutsch, merkt sich dein Browser diese Wahl; sie verlässt dein Gerät nicht. Alles Weitere steht in der <a href="../datenschutz.html">Datenschutzerklärung</a>.</p>
+          <p>Der kostenlose Rechner läuft in deinem Browser: Deine Geburtsdaten verlassen dein Gerät nicht und werden nicht gespeichert. Wenn du bestellst, verwenden wir deine Geburtsdaten nur, um deinen Strip zu schreiben; Stripe wickelt die Zahlung ab und bekommt deine Geburtsdaten nie zu sehen. Deine Geburtsdaten und deine Antworten auf die Fragen zu deinem Leben löschen wir drei Monate nach der Lieferung. Buchst du Transit Weekly, löschen wir Geburtsdaten und Antworten drei Monate, nachdem die Wochentexte deiner letzten Buchung geschrieben sind. Die Buchung selbst (deine E-Mail-Adresse, die gewählten Lebensbereiche und die Zeitzone deines Wohnorts, aber nicht den Ort selbst) löschen wir zwei Wochen nach dem Ende deines Transit Weekly. Wir möchten sehen, wie Besucherinnen zu uns finden (über Instagram, TikTok oder auf anderem Weg), wie der Rechner genutzt wird und wie viele bestellen. Deshalb zählt unser Server Besuche der Startseite (nach dem Weg, über den du kommst, nach Land und nach der Sprache, in der du die Seite liest), Anmeldungen zum Newsletter und Leitfaden und die Schritte einer Bestellung bis zur Dankeseite nach der Zahlung. Deine Geburtsdaten, dein Name, deine E-Mail-Adresse und die Bestellnummer werden dafür nie gespeichert. Für die Zählung speichern wir deine IP-Adresse nicht; unser Hosting-Anbieter Cloudflare schätzt aus ihr nur das Land. Ein Cookie setzen wir für die Zählung nur, wenn du im Cookie-Hinweis „Alle zustimmen“ wählst: Dann zählen wir auch, dass der kostenlose Rechner benutzt wird (nie deine Geburtsdaten), welche Beispiel-Readings du anklickst und wie weit du im Bestellformular kommst, und die Zufallsnummer im Cookie zeigt uns, nach wie vielen Besuchen jemand bestellt. Deine Wahl kannst du jederzeit unter „Cookie-Einstellungen“ unten auf jeder Seite ändern. Wählst du über den Knopf EN/DE Englisch oder Deutsch, merkt sich dein Browser diese Wahl; sie verlässt dein Gerät nicht. Alles Weitere steht in der <a href="../datenschutz.html">Datenschutzerklärung</a>.</p>
         </details>
         <details class="faq-item">
           <summary>Was brauche ich für eine Bestellung?</summary>
@@ -353,7 +354,7 @@
       <a href="../terms.html">AGB · Terms</a>
       <a href="../cancellation.html">Widerrufsbelehrung · Cancellation policy</a>
       <a class="withdraw-link" href="../withdraw.html">Vertrag widerrufen · Withdraw from contract</a>
-    <a href="../cancel.html">Verträge hier kündigen · Cancel contracts here</a></nav>
+    <a href="../cancel.html">Verträge hier kündigen · Cancel contracts here</a><button type="button" class="cookie-settings" data-cookie-settings>Cookie-Einstellungen · Cookie settings</button></nav>
     <p class="credits">Horoskopberechnung: Swiss Ephemeris &copy; Astrodienst AG, genutzt unter der AGPL-3.0; Quellcode: siehe Impressum. Ortsdaten: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>, CC BY 4.0. Schrift: Playfair Display, SIL Open Font License.</p>
   </footer>
 
@@ -412,24 +413,27 @@
     })();
   </script>
   <script>
-    // anonymous counter (no cookie, no id, nothing stored in the browser): one visit by source and page language, and clicks
-    // on the three sample tabs. Only the category goes to /api/stat; failures are silently ignored.
+    // The visit itself is counted by the server when it serves this page (worker.js countPage; Sandra, 01.12.2026
+    // „b) Mittelweg“). This script only cleans the address bar, and with cookie consent (assets/consent.js sends nothing
+    // without it) reports clicks on the three sample tabs and, on "Accept all", the link of this visit.
     (function () {
-      if (window.astrostripLangRedirect) return; // sent on to /de/ by assets/lang.js, counted there
-      function stat(body) {
-        try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {}); } catch (e) {}
-      }
-      var src = 'direct';
+      if (window.astrostripLangRedirect) return; // sent on to /de/ by assets/lang.js
+      function stat(body) { if (window.astrostripStat) window.astrostripStat(body); }
+      var src = 'direct', tag = '';
       try {
         var q = new URLSearchParams(location.search).get('src');
         var ref = document.referrer ? new URL(document.referrer).hostname : '';
-        if (q === 'ig' || q === 'tt') src = q;
+        // a post can have its own link, e.g. ?src=ig-leo (Sandra, 01.12.2026): source "ig", tag "leo"
+        var m = q && q.match(/^(ig|tt)(?:-([a-z0-9-]{1,30}))?$/);
+        if (m) { src = m[1]; tag = m[2] || ''; }
         else if (/(^|\.)instagram\.com$/.test(ref)) src = 'ig';
         else if (/(^|\.)tiktok\.com$/.test(ref)) src = 'tt';
         // drop ?src from the address bar, so a copied or shared link is not counted as Instagram/TikTok again
         if (q !== null) { var u = new URL(location.href); u.searchParams.delete('src'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
       } catch (e) {}
-      stat({ event: 'visit', src: src, lang: document.documentElement.lang === 'de' ? 'de' : 'en' }); // page language (Sandra, 19.10.2026)
+      // this visit's link, in memory only: if the cookie notice is answered with "Accept all" on this page, consent.js sends
+      // it with the consent, because this first visit itself was counted before there was a number (Soraya, 01.12.2026)
+      window.astrostripFrom = src + (tag ? '-' + tag : '');
       ['mini', 'maxi', 'ultra'].forEach(function (card) {
         var b = document.getElementById('tab-' + card);
         if (b) b.addEventListener('click', function () { stat({ event: 'click', card: card }); });

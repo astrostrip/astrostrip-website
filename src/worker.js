@@ -20,11 +20,13 @@
 //                               direct) or a click on one of the three preview tabs; visits also carry the country
 //                               Cloudflare estimates from the IP (request.cf.country, Sandra 09.10.2026; the IP itself
 //                               is never read or stored); a finished calculation in the free calculator carries
-//                               country and German hour (Sandra 03.11.2026). No cookie, no IP, no per-visitor
-//                               id — only categories go into Workers Analytics Engine (STATS), which is built for
-//                               exactly this and free up to 100,000 points/day (KV's free write limit is 1,000/day,
-//                               too little once traffic grows). Triggered by a small first-party fetch() from
-//                               public/index.html, not a third-party script.
+//                               country and German hour (Sandra 03.11.2026). Since 01.12.2026 also the cookie banner
+//                               answer, order page opened, form sent to Stripe, paid order (thanks page). No IP; a
+//                               random per-browser number (vid) only with cookie consent (public/assets/consent.js),
+//                               never linked to an order — only categories go into Workers Analytics Engine (STATS),
+//                               which is built for exactly this and free up to 100,000 points/day (KV's free write
+//                               limit is 1,000/day, too little once traffic grows). Triggered by a small first-party
+//                               fetch() from assets/consent.js, not a third-party script.
 //   GET  /api/stats            weekly rollups from KV (?key=STATS_READ_KEY&weeks=n, default 1, max 12), for the
 //                               Monday Telegram report. Not for the public; wrong/missing key = 404.
 //   POST /api/tw-texts         Transit Weekly texts approved by Sandra, from tools/transit-weekly-hochladen.py
@@ -1436,6 +1438,7 @@ async function createCheckout(request, env, order, { week, now, cancelUrl, ui = 
   });
   // Order details wait here until payment; kept at most 2 days.
   await env.ORDERS.put(`order:${session.id}`, JSON.stringify({ id, ...order }), { expirationTtl: 172800 });
+  statWrite(env, ['checkout', s ? order.strip : 'tw'], statVidFromCookie(request)); // on to Stripe (counted here, not in the browser)
   return json({ url: session.url, orderId: id, transit: t ? { start: t.start, end: t.end } : undefined });
 }
 
@@ -1695,6 +1698,7 @@ async function handleSubscribe(request, env) {
   if (await rateLimited(env, request, 'subscribe', 5)) return json({ error: 'Too many attempts. Please try again later.' }, 429);
   const source = ['calculator', 'newsletter-page', 'footer', 'guide'].includes(b.source) ? b.source : 'website';
   await startDoubleOptIn(env, String(b.email).trim(), source, request.headers.get('CF-Connecting-IP') || '', b.lang);
+  statWrite(env, ['signup', source === 'guide' ? 'guide' : 'newsletter'], statVidFromCookie(request)); // never the address
   return json({ ok: true }); // same answer whether or not the address is already subscribed
 }
 
@@ -1751,7 +1755,8 @@ async function handleConfirm(request, env) {
   return Response.redirect(`${site}/${de ? 'de/' : ''}newsletter.html?status=confirmed`, 303);
 }
 
-// ---------- statistics (Sandra, 07.10.2026: own, cookieless counting, sums only) ----------
+// ---------- statistics (Sandra, 07.10.2026: own, cookieless counting, sums only; since 01.12.2026 with consent also a
+// random per-browser number for the way to an order, public/assets/consent.js) ----------
 const STATS_DATASET = 'astrostrip_stats'; // must match wrangler.jsonc analytics_engine_datasets
 const STAT_SRC = new Set(['ig', 'tt', 'direct']);
 const STAT_CARD = new Set(['mini', 'maxi', 'ultra']);
@@ -1772,18 +1777,117 @@ const STATS_FIRST_WEEK = '2026-10-05';
 // Weeks the rollup looks back for a missing sum (Analytics Engine keeps raw points about 3 months).
 const STATS_CATCHUP_WEEKS = 8;
 
-// A visit (by source, estimated country and page language en/de, Sandra 19.10.2026), a click on one of the three preview tabs,
-// or a finished calculation in the free calculator (by German hour and country, Sandra 03.11.2026). No IP, no cookie,
-// no per-visitor id — only the categories are written to Workers Analytics Engine. Always 204, even on a bad body: this must
-// never surface an error to a visitor or cost more than a trivial amount of CPU.
+// Cookie consent (Sandra, 01.12.2026): with consent, assets/consent.js adds `vid`, a random number from a first-party cookie
+// (32 hex characters, 90 days). It is stored as blob5 of every point, never with an order number, name or email.
+// Funnel steps without consent are counted as sums like everything else.
+const STAT_VID_RE = /^[a-f0-9]{32}$/;
+const STAT_ORDER_KIND = new Set(['strip', 'tw']); // order page or Transit Weekly booking page opened
+const STAT_CHECKOUT_KIND = new Set(['mini', 'maxi', 'ultra', 'tw']); // form sent, on the way to Stripe
+const STAT_CONSENT = new Set(['all', 'necessary']);
+// Sandra, 01.12.2026 („1, 2 und 3 einbauen“): link tag of a post (?src=ig-leo → tag "leo", blob6 of a visit), newsletter
+// or guide signup (only that it was sent), and the first touch of each order form section (never what is typed)
+const STAT_TAG_RE = /^[a-z0-9-]{1,30}$/;
+const STAT_FROM_RE = /^(direct|(ig|tt)(-[a-z0-9-]{1,30})?)$/;
+const STAT_MIN_TAG = 3; // post tags with fewer visits a week are summed as "other", so a made-up link (a name) is never kept
+const STAT_SIGNUP_KIND = new Set(['newsletter', 'guide']);
+const STAT_FORM_SECTION = { strip: new Set(['strip', 'details', 'questions', 'layers', 'transit', 'consents']), tw: new Set(['details', 'areas', 'consents']) };
+const STAT_CONSENT_VERSION_RE = /^v\d+-\d{4}-\d{2}-\d{2}$/;
+// per-order details (visits, days): gone 85 days after the end of the order week, so at most 92 days after the order
+// ("höchstens drei Monate"); a late catch-up never stores details that are already older (Soraya, 01.12.2026)
+const STAT_DETAIL_DAYS_AFTER_WEEK = 85;
+// Proof of a consent (Art. 7(1) GDPR): number, time and banner version in KV for 190 days, as long as anything made with
+// that number can exist (cookie 90 days + raw points about 3 months + a week). Analytics Engine may sample and is not a
+// record; KV writes stay far below the free 1,000/day. The wording of each VERSION is in the git history of consent.js.
+const STAT_CONSENT_PROOF_TTL = 190 * 86400;
+
+// Counting since 01.12.2026, Sandra „b) Mittelweg“ (research reference/rohberichte/website-verkauf/cookies-2026-12/, question
+// 54: a script that reads link extras, referrer or form events and sends them counts as "access" under § 25 TDDDG).
+// - Without consent the browser sends nothing: the Worker counts what it sees anyway when it serves a page or an API call
+//   (countPage: start page visit with source and post tag, order page, thanks page; createCheckout: on to Stripe;
+//   handleSubscribe: signup).
+// - The script (assets/consent.js) only reports with consent, always with the random number: clicks on the sample readings,
+//   calculations, order form sections, and "Accept all" with the link of the start page visit.
+// No IP, no order number. Always 204, even on a bad body: this must never surface an error to a visitor.
 async function handleStat(request, env) {
   let b;
   try { b = await request.json(); } catch { return new Response(null, { status: 204 }); }
   if (!env.STATS || !b || typeof b !== 'object') return new Response(null, { status: 204 });
-  if (b.event === 'visit') env.STATS.writeDataPoint({ blobs: ['visit', STAT_SRC.has(b.src) ? b.src : 'direct', statCountry(request), b.lang === 'de' ? 'de' : 'en'], indexes: ['visit'] });
-  else if (b.event === 'click' && STAT_CARD.has(b.card)) env.STATS.writeDataPoint({ blobs: ['click', b.card], indexes: ['click'] });
-  else if (b.event === 'calc') env.STATS.writeDataPoint({ blobs: ['calc', statHour(), statCountry(request)], indexes: ['calc'] });
+  // the number only from the consent cookie (same rule as the server counts: "all" with the current wording), never from
+  // the body (Soraya, 01.12.2026)
+  const vid = statVidFromCookie(request);
+  if (!vid) return new Response(null, { status: 204 }); // nothing from the browser without consent
+  let blobs = null;
+  if (b.event === 'click' && STAT_CARD.has(b.card)) blobs = ['click', b.card];
+  else if (b.event === 'calc') blobs = ['calc', statHour(), statCountry(request)];
+  else if (b.event === 'form' && STAT_FORM_SECTION[b.kind]?.has(b.section)) blobs = ['form', b.kind, b.section];
+  else if (b.event === 'consent' && b.choice === 'all') blobs = ['consent', 'all', '', STAT_CONSENT_VERSION_RE.test(b.version) ? b.version : ''];
+  if (!blobs) return new Response(null, { status: 204 });
+  // blob6 for "Accept all" on the start page: the link of that visit ("ig-leo", "ig", "direct"), so the way in is known
+  // although that visit itself was counted before the number existed (Soraya, 01.12.2026)
+  const from = b.event === 'consent' && typeof b.from === 'string' && STAT_FROM_RE.test(b.from) ? b.from : '';
+  statWrite(env, blobs, vid, from);
+  if (b.event === 'consent' && env.ORDERS) {
+    try { await env.ORDERS.put(`cookieconsent:${vid}`, JSON.stringify({ at: isoUtc(Date.now()), version: blobs[3] }), { expirationTtl: STAT_CONSENT_PROOF_TTL }); } catch { /* still 204 */ }
+  }
   return new Response(null, { status: 204 });
+}
+
+// Blob layout: 1 event, 2–4 details, 5 the random number (only with consent), 6 post tag of a visit or link of a consent.
+function statWrite(env, blobs, vid = '', extra = '') {
+  if (!env.STATS) return;
+  const b = [...blobs];
+  if (vid || extra) { while (b.length < 4) b.push(''); b.push(vid); }
+  if (extra) b.push(extra);
+  try { env.STATS.writeDataPoint({ blobs: b, indexes: [b[0]] }); } catch { /* counting never breaks a page */ }
+}
+
+// Banner wording; must equal VERSION in public/assets/consent.js (test). The number in the cookie counts only with this
+// exact consent, the same rule as consent.js.
+export const STAT_CONSENT_VERSION = 'v1-2026-12-01';
+export function statVidFromCookie(request) {
+  const c = request.headers.get('Cookie') || '';
+  const choice = c.match(/(?:^|;\s*)astrostrip_consent=([^;]*)/);
+  if (!choice || choice[1] !== `all.${STAT_CONSENT_VERSION}`) return '';
+  const id = c.match(/(?:^|;\s*)astrostrip_id=([a-f0-9]{32})(?:;|$)/);
+  return id ? id[1] : '';
+}
+// Only a real page view in a browser: a top-level navigation (Sec-Fetch headers, sent by all current browsers), no
+// prefetch, no known bot. Bots and link previews were invisible to the old script counter (no JavaScript); this keeps
+// the numbers comparable.
+const STAT_BOT_RE = /bot|crawl|spider|slurp|preview|scan|monitor|headless|lighthouse|python|curl|wget|httpclient|facebookexternalhit|whatsapp|telegram|discord|embedly/i;
+export function statIsPageView(request) {
+  const h = request.headers;
+  return request.method === 'GET' && h.get('Sec-Fetch-Mode') === 'navigate' && h.get('Sec-Fetch-Dest') === 'document'
+    && !h.get('Sec-Purpose') && !h.get('Purpose') && !STAT_BOT_RE.test(h.get('User-Agent') || '');
+}
+// Pages the Worker serves itself (wrangler.jsonc run_worker_first) and counts: start page (visit), order and Transit
+// Weekly page (order), thanks page (paid). Called for 200 and 304 (never for the .html → clean address redirect, which counts
+// once on the clean address); the thanks page only on 200.
+export function countPage(request, env, url, status = 200) {
+  if (!env.STATS || !statIsPageView(request)) return;
+  const path = url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+  const de = path === '/de' || path.startsWith('/de/');
+  const page = de ? (path.slice(3) || '/') : path;
+  const vid = statVidFromCookie(request);
+  if (page === '/') {
+    let refHost = '', refPath = '';
+    try { const r = new URL(request.headers.get('Referer') || ''); refHost = r.hostname; refPath = r.pathname; } catch {}
+    const own = refHost === url.hostname;
+    // the step "/" → "/de/" (assets/lang.js, or the DE button on the start page) is the same visit: counted once, on "/"
+    if (own && (de ? refPath === '/' || refPath === '/index.html' : refPath === '/de/' || refPath === '/de' || refPath === '/de/index.html')) return;
+    let src = 'direct', tag = '';
+    const m = (url.searchParams.get('src') || '').match(/^(ig|tt)(?:-([a-z0-9-]{1,30}))?$/);
+    if (m) { src = m[1]; tag = m[2] || ''; }
+    else if (/(^|\.)instagram\.com$/.test(refHost)) src = 'ig';
+    else if (/(^|\.)tiktok\.com$/.test(refHost)) src = 'tt';
+    // language as assets/lang.js will show it: ?lang=, else a visitor from outside with a German browser is sent to /de/
+    const forced = url.searchParams.get('lang');
+    const lang = de ? 'de' : forced ? (forced === 'de' ? 'de' : 'en')
+      : !own && /^de\b/i.test(request.headers.get('Accept-Language') || '') ? 'de' : 'en';
+    statWrite(env, ['visit', src, statCountry(request), lang], vid, tag);
+  } else if (page === '/order' && !url.searchParams.has('cancelled')) statWrite(env, ['order', 'strip'], vid);
+  else if (page === '/transit-weekly' && !url.searchParams.has('cancelled')) statWrite(env, ['order', 'tw'], vid);
+  else if (page === '/thanks' && status === 200 && /^AS-\d{8}-[A-Z0-9]{2,6}$/.test(url.searchParams.get('order') || '')) statWrite(env, ['paid', 'order'], vid);
 }
 
 // Sums last week's events via the Analytics Engine SQL API into one small, permanent KV entry (Analytics
@@ -1793,13 +1897,13 @@ async function handleStat(request, env) {
 export async function runStatsRollup(env, nowMs = Date.now()) {
   if (!env.CF_ACCOUNT_ID || !env.CF_ANALYTICS_READ_TOKEN) return { skipped: 'CF_ACCOUNT_ID or CF_ANALYTICS_READ_TOKEN not set' };
   const current = weekStart(nowMs);
-  const result = await rollupWeek(env, addWeeks(current, -1));
+  const result = await rollupWeek(env, addWeeks(current, -1), nowMs);
   if (result.error) return result;
   const caughtUp = [];
   for (let i = 2; i <= STATS_CATCHUP_WEEKS; i++) {
     const w = addWeeks(current, -i);
     if (weekDate(w) < STATS_FIRST_WEEK) break;
-    const r = await rollupWeek(env, w);
+    const r = await rollupWeek(env, w, nowMs);
     if (r.error) break;
     if (r.week) caughtUp.push(r.week);
   }
@@ -1818,16 +1922,21 @@ export async function runStatsCron(env, nowMs = Date.now()) {
   return r;
 }
 
-async function rollupWeek(env, lastWeek) {
+async function rollupWeek(env, lastWeek, nowMs = Date.now()) {
   const key = `stats:week:${weekDate(lastWeek)}`;
   if (await env.ORDERS.get(key)) return { skipped: key };
   // SUM(_sample_interval), not COUNT(): Analytics Engine may sample (developers.cloudflare.com/analytics/analytics-engine/sql-api/)
-  const sql = `SELECT blob1, blob2, blob3, blob4, SUM(_sample_interval) AS n FROM ${STATS_DATASET} WHERE timestamp >= toDateTime(${lastWeek}) AND timestamp < toDateTime(${lastWeek + 7 * 86400}) GROUP BY blob1, blob2, blob3, blob4`;
+  const blocked = env.ORDERS?.list ? await statBlocked(env) : new Set();
+  const notBlocked = blocked.size ? ` AND blob5 NOT IN (${[...blocked].filter(v => STAT_VID_RE.test(v)).map(v => `'${v}'`).join(',')})` : '';
+  const sql = `SELECT blob1, blob2, blob3, blob4, blob6, SUM(_sample_interval) AS n FROM ${STATS_DATASET} WHERE timestamp >= toDateTime(${lastWeek}) AND timestamp < toDateTime(${lastWeek + 7 * 86400})${notBlocked} GROUP BY blob1, blob2, blob3, blob4, blob6`;
   const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/analytics_engine/sql`, {
     method: 'POST', headers: { Authorization: `Bearer ${env.CF_ANALYTICS_READ_TOKEN}` }, body: sql,
   });
   if (!res.ok) return { error: await res.text() };
-  const summary = { visit: { ig: 0, tt: 0, direct: 0 }, click: { mini: 0, maxi: 0, ultra: 0 }, lang: { en: 0, de: 0 } };
+  const summary = { visit: { ig: 0, tt: 0, direct: 0 }, click: { mini: 0, maxi: 0, ultra: 0 }, lang: { en: 0, de: 0 },
+    // since 01.12.2026: banner answers and the way to an order, as sums for everyone
+    consent: { all: 0, necessary: 0 }, order: { strip: 0, tw: 0 }, checkout: { mini: 0, maxi: 0, ultra: 0, tw: 0 }, paid: { order: 0 },
+    signup: { newsletter: 0, guide: 0 }, tag: {}, form: {} }; // tag: visits per post link (ig-leo); form: "strip:questions"
   const byCountry = {}; // source and country are summed separately, never crossed (Sandra, 09.10.2026)
   // calculator uses: one list by country, one by hour, never crossed (Sandra, 03.11.2026: "Getrennte Listen")
   const calc = { total: 0, hour: {}, country: {}, countryOther: { uses: 0, countries: 0 } };
@@ -1843,6 +1952,8 @@ async function rollupWeek(env, lastWeek) {
     if (summary[row.blob1] && row.blob2 in summary[row.blob1]) summary[row.blob1][row.blob2] += n;
     if (row.blob1 === 'visit') { const c = /^[A-Z]{2}$/.test(row.blob3 || '') ? row.blob3 : 'XX'; byCountry[c] = (byCountry[c] || 0) + n; }
     if (row.blob1 === 'visit') summary.lang[row.blob4 === 'de' ? 'de' : 'en'] += n; // points before 19.10.2026 have no language: English page
+    if (row.blob1 === 'visit' && STAT_TAG_RE.test(row.blob6 || '') && STAT_SRC.has(row.blob2) && row.blob2 !== 'direct') { const t = `${row.blob2}-${row.blob6}`; summary.tag[t] = (summary.tag[t] || 0) + n; }
+    if (row.blob1 === 'form' && STAT_FORM_SECTION[row.blob2]?.has(row.blob3)) { const f = `${row.blob2}:${row.blob3}`; summary.form[f] = (summary.form[f] || 0) + n; }
   }
   summary.country = {};
   summary.countryOther = { visits: 0, countries: 0 };
@@ -1855,8 +1966,81 @@ async function rollupWeek(env, lastWeek) {
     else { calc.countryOther.uses += n; calc.countryOther.countries += 1; }
   }
   summary.calc = calc;
+  for (const [t, n] of Object.entries(summary.tag)) if (n < STAT_MIN_TAG) { delete summary.tag[t]; summary.tag.other = (summary.tag.other || 0) + n; }
+  const people = await rollupPeople(env, lastWeek, blocked);
+  if (people.error) return people;
+  // one entry per paid order is not a sum: it is kept apart and only as long as the raw points (Soraya, 01.12.2026);
+  // the permanent week keeps just how many paid with a number
+  const { buyers, ...peopleSums } = people;
+  summary.people = peopleSums;
+  const detailEnd = lastWeek + (7 + STAT_DETAIL_DAYS_AFTER_WEEK) * 86400;
+  if (buyers.length && detailEnd > nowMs / 1000 + 3600) await env.ORDERS.put(`stats:buyers:${weekDate(lastWeek)}`, JSON.stringify(buyers), { expiration: detailEnd });
   await env.ORDERS.put(key, JSON.stringify(summary)); // no expirationTtl: aggregate counts, no personal data
-  return { week: weekDate(lastWeek), summary };
+  return { week: weekDate(lastWeek), summary: { ...summary, people } };
+}
+
+// With cookie consent (Sandra, 01.12.2026): how many browsers with a number, and how far each of them got this week; for
+// every paid order with a number, how many start page visits and days it took (looking back up to 90 days, as long as
+// Analytics Engine keeps points). Only these counts are kept, never the numbers themselves.
+const STAT_STEPS = ['visit', 'calc', 'click', 'signup', 'order', 'form', 'checkout', 'paid'];
+const aeTime = v => (typeof v === 'number' ? v * 1000 : Date.parse(String(v).replace(' ', 'T') + (/Z|[+-]\d\d:?\d\d$/.test(String(v)) ? '' : 'Z')));
+async function aeQuery(env, sql) {
+  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/analytics_engine/sql`, {
+    method: 'POST', headers: { Authorization: `Bearer ${env.CF_ANALYTICS_READ_TOKEN}` }, body: sql,
+  });
+  if (!res.ok) return { error: await res.text() };
+  return { data: (await res.json()).data || [] };
+}
+// Erasure (Art. 17 DSGVO, research question 53): Analytics Engine cannot delete single points, so a number someone asks
+// us to erase goes on a block list (KV statsblock:<number>, 190 days) and is left out of every rollup from then on, the
+// weekly sums included. Set with POST /api/stats-block (STATS_READ_KEY), tool tools/statistik-nummer-sperren.py.
+export const STAT_BLOCK_TTL = 190 * 86400; // longer than anything made with the number can still be rolled up (Soraya, 01.12.2026)
+async function statBlocked(env) {
+  const set = new Set(); let cursor;
+  do { const page = await env.ORDERS.list({ prefix: 'statsblock:', limit: 1000, cursor }); for (const k of page.keys) set.add(k.name.slice(11)); cursor = page.list_complete ? null : page.cursor; } while (cursor);
+  return set;
+}
+async function rollupPeople(env, lastWeek, blocked = new Set()) {
+  const end = lastWeek + 7 * 86400;
+  const q = await aeQuery(env, `SELECT blob5, blob1, blob2, blob3, blob6, SUM(_sample_interval) AS n FROM ${STATS_DATASET} WHERE timestamp >= toDateTime(${lastWeek}) AND timestamp < toDateTime(${end}) AND blob5 != '' GROUP BY blob5, blob1, blob2, blob3, blob6`);
+  if (q.error) return q;
+  const steps = Object.fromEntries(STAT_STEPS.map(s => [s, new Set()]));
+  const all = new Set();
+  let visits = 0;
+  const buyers = new Set();
+  const formSections = {}; // "strip:questions" → browsers that reached that section
+  for (const row of q.data) {
+    if (!STAT_VID_RE.test(row.blob5 || '') || blocked.has(row.blob5)) continue;
+    all.add(row.blob5);
+    if (steps[row.blob1]) steps[row.blob1].add(row.blob5);
+    if (row.blob1 === 'visit') visits += Number(row.n) || 0;
+    // "Accept all" on the start page stands for that visit, which was counted before the number existed (Soraya, 01.12.2026)
+    if (row.blob1 === 'consent' && STAT_FROM_RE.test(row.blob6 || '')) { steps.visit.add(row.blob5); visits += Number(row.n) || 0; }
+    if (row.blob1 === 'paid') buyers.add(row.blob5);
+    if (row.blob1 === 'form' && STAT_FORM_SECTION[row.blob2]?.has(row.blob3)) (formSections[`${row.blob2}:${row.blob3}`] ||= new Set()).add(row.blob5);
+  }
+  const out = { total: all.size, visits, steps: Object.fromEntries(STAT_STEPS.map(s => [s, steps[s].size])),
+    form: Object.fromEntries(Object.entries(formSections).map(([k, set]) => [k, set.size])), buyers: [] };
+  if (!buyers.size) return out;
+  const ids = [...buyers].map(v => `'${v}'`).join(','); // checked against STAT_VID_RE above: hex only
+  const h = await aeQuery(env, `SELECT blob5, blob1, blob2, blob6, timestamp FROM ${STATS_DATASET} WHERE timestamp >= toDateTime(${end - 91 * 86400}) AND timestamp < toDateTime(${end}) AND blob5 IN (${ids}) ORDER BY timestamp`);
+  if (h.error) return h;
+  for (const v of buyers) {
+    const rows = h.data.filter(r => r.blob5 === v).map(r => ({ e: r.blob1, src: r.blob2, tag: r.blob6, t: aeTime(r.timestamp) })).filter(r => Number.isFinite(r.t));
+    const paidAt = Math.min(...rows.filter(r => r.e === 'paid' && r.t >= lastWeek * 1000).map(r => r.t));
+    if (!Number.isFinite(paidAt)) continue;
+    const before = rows.filter(r => r.t <= paidAt);
+    const first = Math.min(...before.map(r => r.t));
+    // first link: "Accept all" on the start page carries the link of that visit (counted before the number existed);
+    // otherwise the first start page visit with this number; "unknown" if consent was given on another page and no visit followed
+    const firstHit = before.find(r => r.e === 'visit' || (r.e === 'consent' && STAT_FROM_RE.test(r.tag || '')));
+    const firstSource = !firstHit ? 'unknown' : firstHit.e === 'consent' ? firstHit.tag
+      : STAT_SRC.has(firstHit.src) ? firstHit.src + (firstHit.src !== 'direct' && STAT_TAG_RE.test(firstHit.tag || '') ? `-${firstHit.tag}` : '') : 'direct';
+    const visitsBefore = before.filter(r => r.e === 'visit' || (r.e === 'consent' && STAT_FROM_RE.test(r.tag || ''))).length;
+    out.buyers.push({ visits: visitsBefore, days: Math.floor((paidAt - first) / 86400000), firstSource, signup: before.some(r => r.e === 'signup') });
+  }
+  out.buyers.sort((a, b) => a.days - b.days || a.visits - b.visits);
+  return out;
 }
 
 // Reading list for Sandra (Sandra, 11.10.2026: "eine Vorlage der fälligen Texte zum richtigen Zeitpunkt"): every
@@ -2312,6 +2496,28 @@ export async function runTwFriday(env, nowMs = Date.now()) {
 }
 
 // For the Monday Telegram report, not for visitors: wrong/missing key = 404, same as an unknown route.
+async function handleStatsBlock(request, env) {
+  const url = new URL(request.url);
+  if (!env.STATS_READ_KEY || url.searchParams.get('key') !== env.STATS_READ_KEY) return json({ error: 'Not found' }, 404);
+  let b; try { b = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
+  const vid = String(b?.vid || '').trim().toLowerCase();
+  if (!STAT_VID_RE.test(vid)) return json({ error: 'Die Nummer hat 32 Zeichen aus 0–9 und a–f.' }, 400);
+  await env.ORDERS.put(`statsblock:${vid}`, '1', { expirationTtl: STAT_BLOCK_TTL });
+  await env.ORDERS.delete(`cookieconsent:${vid}`); // the proof goes too: the person asked to erase
+  return json({ ok: true, blocked: vid });
+}
+
+// Access (Art. 15 DSGVO): which entries exist for a quoted number, by kind, from Analytics Engine (about 3 months).
+async function handleStatsLookup(request, env) {
+  const url = new URL(request.url);
+  if (!env.STATS_READ_KEY || url.searchParams.get('key') !== env.STATS_READ_KEY) return json({ error: 'Not found' }, 404);
+  const vid = String(url.searchParams.get('vid') || '').trim().toLowerCase();
+  if (!STAT_VID_RE.test(vid)) return json({ error: 'Die Nummer hat 32 Zeichen aus 0–9 und a–f.' }, 400);
+  const q = await aeQuery(env, `SELECT blob1, blob2, blob3, blob4, blob6, SUM(_sample_interval) AS n, MIN(timestamp) AS first, MAX(timestamp) AS last FROM ${STATS_DATASET} WHERE blob5 = '${vid}' GROUP BY blob1, blob2, blob3, blob4, blob6`);
+  if (q.error) return json({ error: q.error }, 502);
+  return json({ vid, entries: q.data, consentProof: JSON.parse((await env.ORDERS.get(`cookieconsent:${vid}`)) || 'null'), blocked: !!(await env.ORDERS.get(`statsblock:${vid}`)) });
+}
+
 async function handleStatsRead(request, env) {
   const url = new URL(request.url);
   if (!env.STATS_READ_KEY || url.searchParams.get('key') !== env.STATS_READ_KEY) return json({ error: 'Not found' }, 404);
@@ -2321,7 +2527,10 @@ async function handleStatsRead(request, env) {
   for (let i = 1; i <= n; i++) {
     const w = addWeeks(current, -i);
     const raw = await env.ORDERS.get(`stats:week:${weekDate(w)}`);
-    weeks.push({ week: weekDate(w), ...(raw ? JSON.parse(raw) : { visit: {}, click: {} }) });
+    const week = { week: weekDate(w), ...(raw ? JSON.parse(raw) : { visit: {}, click: {} }) };
+    const buyers = await env.ORDERS.get(`stats:buyers:${weekDate(w)}`); // single orders, kept 3 months only (Soraya, 01.12.2026)
+    if (buyers && week.people) week.people.buyers = JSON.parse(buyers);
+    weeks.push(week);
   }
   const lastRun = await env.ORDERS.get('stats:lastrun'); // outcome of the last rollup that did something (runStatsCron)
   return json({ weeks, lastRun: lastRun ? JSON.parse(lastRun) : null });
@@ -2342,6 +2551,8 @@ export default {
       if (url.pathname === '/api/confirm' && request.method === 'GET') return await handleConfirm(request, env);
       if (url.pathname === '/api/stat' && request.method === 'POST') return await handleStat(request, env);
       if (url.pathname === '/api/stats' && request.method === 'GET') return await handleStatsRead(request, env);
+      if (url.pathname === '/api/stats-block' && request.method === 'POST') return await handleStatsBlock(request, env);
+      if (url.pathname === '/api/stats-lookup' && request.method === 'GET') return await handleStatsLookup(request, env);
       if (url.pathname === '/api/tw-texts' && request.method === 'POST') return await handleTwTexts(request, env);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     } catch (err) {
@@ -2349,7 +2560,11 @@ export default {
       if (url.pathname === '/api/stripe-webhook') return new Response('error', { status: 500 }); // Stripe retries
       return json({ error: 'Something went wrong on our side. Nothing was charged. Please try again, or email hello@astrostrip.com.' }, 500);
     }
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    // 304 too: a browser that knows the page asks with If-None-Match and gets 304 (Soraya, 01.12.2026); countPage counts
+    // the thanks page only on 200, so a normal reload is not a second payment (a hard reload still is: read "paid" as an upper bound)
+    if (res.status === 200 || res.status === 304) countPage(request, env, url, res.status); // pages in run_worker_first (wrangler.jsonc)
+    return res;
   },
   async scheduled(event, env, ctx) {
     // Monday 01:10 UTC: stats rollup and the Transit Weekly reading list (Monday early morning in Berlin)

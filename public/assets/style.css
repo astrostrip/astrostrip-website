@@ -331,6 +331,23 @@ input::placeholder { color: #6f6556; font-style: italic; }
 .footer-nav a { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-label); text-decoration: none; }
 .credits { font-size: 12px; color: #7d7263; max-width: 640px; margin: 0; }
 .credits a { color: inherit; }
+/* cookie settings link in the footer: a button that looks like the footer links (assets/consent.js) */
+.cookie-settings { font: inherit; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-label); background: none; border: 0; padding: 0; cursor: pointer; }
+.cookie-settings:hover, .cookie-settings:focus-visible { color: var(--cream); }
+
+/* cookie banner (Sandra, 01.12.2026): bar at the bottom, the page stays usable; both buttons the same size and look */
+.consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--panel); border-top: 1px solid var(--gold); padding: 18px var(--gutter) 20px; display: flex; gap: 18px 32px; align-items: center; justify-content: center; flex-wrap: wrap; box-shadow: 0 -8px 24px rgba(0,0,0,.5); }
+.consent p { margin: 0; max-width: 720px; font-size: 15px; line-height: 1.5; color: var(--cream); }
+.consent a { color: var(--gold); }
+.consent .consent-id { font-size: 13px; color: var(--muted); word-break: break-all; }
+.consent-more { font: inherit; color: var(--gold); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
+/* the full text on a small phone scrolls inside the bar; dvh = the height actually visible (address bar shown), so the
+   first lines never sit above the screen (Soraya, 01.12.2026); 85 % leaves a strip of the page visible */
+.consent { max-height: 85vh; max-height: 85dvh; overflow-y: auto; }
+.consent-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+.consent-btn { font-family: var(--serif); font-size: 13px; letter-spacing: .18em; text-transform: uppercase; padding: 13px 0; width: 210px; border: 1px solid var(--gold); background: transparent; color: var(--cream); cursor: pointer; }
+.consent-btn:hover, .consent-btn:focus-visible { background: var(--gold); color: var(--black); }
+@media (max-width: 520px) { .consent { padding-top: 14px; padding-bottom: 14px; gap: 12px; } .consent p { font-size: 13.5px; line-height: 1.45; } .consent-buttons { width: 100%; } .consent-btn { flex: 1 1 0; width: auto; min-width: 0; letter-spacing: .1em; } }
 
 /* slots */
 .slot { font-size: 13px; color: var(--gold-italic); font-style: italic; margin: -14px 0 22px; min-height: 1.2em; }

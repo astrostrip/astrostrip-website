@@ -10,7 +10,9 @@
   "assets": {
     "directory": "./public/",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    // Besides /api/*, the pages the Worker counts itself (countPage in src/worker.js; Sandra, 01.12.2026 „b) Mittelweg“):
+    // start page, order, Transit Weekly and thanks page, English and German. All other files go straight to the assets.
+    "run_worker_first": ["/api/*", "/", "/index.html", "/de", "/de/", "/de/index.html", "/order*", "/de/order*", "/transit-weekly*", "/de/transit-weekly*", "/thanks*", "/de/thanks*"]
   },
   // Hourly retention run (runRetention), the invoice queue every 5 minutes (runInvoices), 2 minutes
   // later in its own invocation the invoice corrections for refunds (runCorrections), and Monday 01:10 UTC

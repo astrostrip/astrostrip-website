@@ -611,48 +611,131 @@ console.log('newsletter ok');
   const store = new Map();
   const senv = {
     STATS: { writeDataPoint: p => points.push(p) },
-    ORDERS: { get: async k => store.get(k) ?? null, put: async (k, v, o) => { assert.equal(o, undefined, 'rollup kept without expiry'); store.set(k, v); } },
+    ORDERS: { get: async k => store.get(k) ?? null, put: async (k, v, o) => {
+      // weekly sums without expiry; per-order details 92 days, consent proof 100 days (01.12.2026)
+      // per-order details end 85 days after the end of their week (at most 92 days after the order), consent proof 190 days
+      if (k.startsWith('stats:buyers:')) assert.deepEqual(o, { expiration: Date.parse(k.slice(13) + 'T00:00:00Z') / 1000 - 2 * 3600 + 92 * 86400 });
+      else if (k.startsWith('cookieconsent:')) assert.deepEqual(o, { expirationTtl: 190 * 86400 });
+      else if (k.startsWith('statsblock:')) assert.deepEqual(o, { expirationTtl: 190 * 86400 });
+      else assert.equal(o, undefined, 'rollup kept without expiry');
+      store.set(k, v); },
+      delete: async k => { store.delete(k); },
+      list: async ({ prefix }) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) },
     ASSETS: { fetch: async () => new Response('asset') },
     CF_ACCOUNT_ID: 'acc123', CF_ANALYTICS_READ_TOKEN: 'tok', STATS_READ_KEY: 'readkey',
   };
-  const stat = (b, raw, cf = { country: 'DE' }) => { const q = new Request('https://astrostrip.com/api/stat', { method: 'POST', body: raw ?? JSON.stringify(b), headers: { 'CF-Connecting-IP': '9.9.9.9' } }); Object.defineProperty(q, 'cf', { value: cf }); return worker.fetch(q, senv); };
-  for (const b of [{ event: 'visit', src: 'ig' }, { event: 'visit', src: 'tt' }, { event: 'visit', src: 'direct' }, { event: 'visit', src: 'evil' }, { event: 'visit' },
-    { event: 'click', card: 'mini' }, { event: 'click', card: 'ultra' }, { event: 'click', card: 'giga' }, { event: 'other' }]) {
+  // the number comes from the consent cookie only (Soraya, 01.12.2026); a body vid stands for that cookie here
+  const stat = (b, raw, cf = { country: 'DE' }) => { const q = new Request('https://astrostrip.com/api/stat', { method: 'POST', body: raw ?? JSON.stringify(b), headers: { 'CF-Connecting-IP': '9.9.9.9', ...(b?.vid && /^[a-f0-9]{32}$/.test(b.vid) ? { Cookie: `astrostrip_consent=all.v1-2026-12-01; astrostrip_id=${b.vid}` } : {}) } }); Object.defineProperty(q, 'cf', { value: cf }); return worker.fetch(q, senv); };
+  const vid = 'a'.repeat(32);
+  // Sandra, 01.12.2026 „b) Mittelweg“: the browser reports nothing without consent (§ 25 TDDDG, research question 54)
+  for (const b of [{ event: 'visit', src: 'ig' }, { event: 'click', card: 'mini' }, { event: 'calc' }, { event: 'order', kind: 'strip' },
+    { event: 'consent', choice: 'necessary', version: 'v1-2026-12-01' }, { event: 'form', kind: 'strip', section: 'details' }, { event: 'click', card: 'mini', vid: 'NOT-HEX' }]) {
     assert.equal((await stat(b)).status, 204);
   }
   assert.equal((await stat(null, 'not json')).status, 204, 'broken JSON is ignored');
   assert.equal((await stat(null, 'null')).status, 204, 'JSON null is ignored');
-  assert.deepEqual(points.map(p => p.blobs), [['visit', 'ig', 'DE', 'en'], ['visit', 'tt', 'DE', 'en'], ['visit', 'direct', 'DE', 'en'], ['visit', 'direct', 'DE', 'en'], ['visit', 'direct', 'DE', 'en'], ['click', 'mini'], ['click', 'ultra']]);
-  // country (Sandra, 09.10.2026): ISO code from request.cf, anything else = XX; clicks carry no country
-  for (const cf of [{ country: 'AT' }, { country: 'T1' }, { country: 'XX' }, {}, null, { country: 'de' }, { country: 'DEU' }]) await stat({ event: 'visit', src: 'ig' }, undefined, cf);
-  assert.deepEqual(points.slice(7).map(p => p.blobs[2]), ['AT', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']);
-  assert.ok(!points.slice(7).some(p => JSON.stringify(p).includes('9.9.9.9')));
-  assert.ok(!JSON.stringify(points).includes('9.9.9.9'), 'no IP in the data points');
-  // page language (Sandra, 19.10.2026): only "de" counts as German, anything else as English
-  const before = points.length;
-  for (const lang of ['de', 'en', 'fr', undefined, 'DE']) await stat({ event: 'visit', src: 'ig', lang });
-  assert.deepEqual(points.slice(before).map(p => p.blobs[3]), ['de', 'en', 'en', 'en', 'en']);
-  points.length = before;
-  assert.equal((await worker.fetch(new Request('https://astrostrip.com/api/stat', { method: 'POST', body: '{"event":"visit","src":"ig"}' }), { ...senv, STATS: undefined })).status, 204, 'missing binding: still 204');
-  // calculator use (Sandra, 03.11.2026): country from request.cf, German hour from the server clock, nothing from the browser
+  assert.deepEqual(points, [], 'nothing written from the browser without the number');
+  // with consent: clicks, calculations, form sections, "Accept all" (with the link of that start page visit); what the
+  // server counts itself (visit, order, checkout, paid, signup) is no longer taken from the browser
   { const realNow = Date.now;
     Date.now = () => Date.parse('2026-11-03T20:30:00Z'); // 21:30 in Berlin (winter time)
-    await stat({ event: 'calc', hour: '05', country: 'US' }, undefined, { country: 'FR' });
-    Date.now = () => Date.parse('2026-07-01T22:10:00Z'); // 00:10 in Berlin (summer time)
-    await stat({ event: 'calc' }, undefined, {});
-    Date.now = realNow;
-    assert.deepEqual(points.slice(before).map(p => p.blobs), [['calc', '21', 'FR'], ['calc', '00', 'XX']]);
-    points.length = before; }
+    for (const b of [{ event: 'click', card: 'mini', vid }, { event: 'click', card: 'giga', vid }, { event: 'calc', hour: '05', country: 'US', vid },
+      { event: 'form', kind: 'strip', section: 'questions', vid }, { event: 'form', kind: 'tw', section: 'questions', vid }, { event: 'form', kind: 'strip', section: 'Name: Eva', vid },
+      { event: 'consent', choice: 'all', version: 'v1-2026-12-01', vid, from: 'ig-leo' }, { event: 'consent', choice: 'all', version: '<script>', vid, from: 'direct-x' },
+      { event: 'consent', choice: 'necessary', version: 'v1-2026-12-01', vid },
+      { event: 'visit', src: 'ig', vid }, { event: 'order', kind: 'strip', vid }, { event: 'checkout', kind: 'maxi', vid }, { event: 'paid', vid }, { event: 'signup', kind: 'guide', vid }]) {
+      assert.equal((await stat(b, undefined, { country: 'FR' })).status, 204);
+    }
+    Date.now = realNow; }
+  assert.deepEqual(points.map(p => p.blobs), [['click', 'mini', '', '', vid], ['calc', '21', 'FR', '', vid], ['form', 'strip', 'questions', '', vid],
+    ['consent', 'all', '', 'v1-2026-12-01', vid, 'ig-leo'], ['consent', 'all', '', '', vid]]);
+  assert.ok(!JSON.stringify(points).includes('Eva') && !JSON.stringify(points).includes('9.9.9.9'), 'nothing typed, no IP');
+  assert.equal(JSON.parse(store.get(`cookieconsent:${vid}`)).version, '', 'proof of the last consent');
+  assert.deepEqual([...store.keys()].filter(k => k.startsWith('cookieconsent:')), [`cookieconsent:${vid}`]);
+  store.delete(`cookieconsent:${vid}`);
+  points.length = 0;
+  assert.equal((await worker.fetch(new Request('https://astrostrip.com/api/stat', { method: 'POST', body: JSON.stringify({ event: 'click', card: 'mini', vid }) }), { ...senv, STATS: undefined })).status, 204, 'missing binding: still 204');
+
+  // the server counts page views itself (countPage): only real browser navigations, no bots, no prefetch, only a 200 answer
+  { const { STAT_CONSENT_VERSION } = await import('../src/worker.js');
+    assert.ok(readFileSync(new URL('../public/assets/consent.js', import.meta.url), 'utf8').includes(`var VERSION = '${STAT_CONSENT_VERSION}';`), 'same banner version in Worker and consent.js');
+    const nav = { 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document', 'User-Agent': 'Mozilla/5.0 (iPhone) Safari' };
+    const page = (path, { headers = {}, cf = { country: 'DE' }, status = 200 } = {}) => {
+      const q = new Request('https://astrostrip.com' + path, { headers: { ...nav, ...headers } }); Object.defineProperty(q, 'cf', { value: cf });
+      return worker.fetch(q, { ...senv, ASSETS: { fetch: async () => new Response(status === 304 ? null : 'page', { status }) } });
+    };
+    const cookie = `astrostrip_consent=all.${STAT_CONSENT_VERSION}; astrostrip_id=${vid}`;
+    await page('/?src=ig');
+    await page('/?src=ig-leo', { headers: { 'Accept-Language': 'de-DE,de;q=0.9' } }); // German browser: lang.js sends it to /de/
+    await page('/de/?src=ig-leo', { headers: { Referer: 'https://astrostrip.com/?src=ig-leo' } }); // that redirect: the same visit
+    await page('/', { headers: { Referer: 'https://www.instagram.com/' }, cf: { country: 'T1' } });
+    await page('/de/', { headers: { Referer: 'https://www.tiktok.com/@astro.strip', Cookie: cookie } });
+    await page('/?src=Leo!', { headers: { Referer: 'https://astrostrip.com/order' } });
+    await page('/?lang=en', { headers: { 'Accept-Language': 'de' } });
+    await page('/', { headers: { 'Sec-Fetch-Mode': 'no-cors' } }); // not a navigation
+    await page('/', { headers: { 'Sec-Purpose': 'prefetch' } });
+    await page('/', { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' } });
+    await page('/index.html', { status: 307 }); // the .html redirect: counted once, on the clean address
+    await page('/?src=tt', { status: 304 }); // a returning browser gets 304: still a visit
+    await page('/', { headers: { Referer: 'https://astrostrip.com/de/' } }); // EN button on /de/: the same visit
+    await page('/thanks?order=AS-20261201-ABCDE', { status: 304 }); // reload of the thanks page: no second payment
+    await page('/order?strip=maxi', { headers: { Cookie: cookie } });
+    await page('/de/order.html?cancelled=1'); // back from Stripe: not a new order page
+    await page('/transit-weekly');
+    await page('/thanks.html?order=AS-20261201-ABCDE', { headers: { Cookie: `astrostrip_consent=all.v0-2026-01-01; astrostrip_id=${vid}` } }); // old wording: no number
+    await page('/de/thanks?order=bogus');
+    await page('/datenschutz');
+    assert.deepEqual(points.map(p => p.blobs), [
+      ['visit', 'ig', 'DE', 'en'], ['visit', 'ig', 'DE', 'de', '', 'leo'], ['visit', 'ig', 'XX', 'en'], ['visit', 'tt', 'DE', 'de', vid],
+      ['visit', 'direct', 'DE', 'en'], ['visit', 'direct', 'DE', 'en'], ['visit', 'tt', 'DE', 'en'],
+      ['order', 'strip', '', '', vid], ['order', 'tw'], ['paid', 'order']]);
+    assert.ok(!JSON.stringify(points).includes('AS-20261201'), 'no order number in the data points');
+    points.length = 0;
+    // on to Stripe and signup: counted by the server when the request succeeds (with the number only with consent)
+    const wr = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+    for (const path of ['/api/*', '/', '/de/', '/order*', '/de/order*', '/transit-weekly*', '/thanks*', '/de/thanks*']) assert.ok(wr.assets.run_worker_first.includes(path), `Worker serves ${path}`);
+    const src = readFileSync(new URL('../src/worker.js', import.meta.url), 'utf8');
+    assert.ok(src.includes("statWrite(env, ['checkout', s ? order.strip : 'tw'], statVidFromCookie(request));"), 'checkout counted in createCheckout');
+    assert.ok(src.includes("statWrite(env, ['signup', source === 'guide' ? 'guide' : 'newsletter'], statVidFromCookie(request));"), 'signup counted in handleSubscribe'); }
+
+  // erasure (research question 53): a quoted number goes on a block list and the proof is deleted
+  { const blk = (b, key = 'readkey') => worker.fetch(new Request('https://astrostrip.com/api/stats-block?key=' + key, { method: 'POST', body: JSON.stringify(b) }), senv);
+    store.set(`cookieconsent:${'c'.repeat(32)}`, '{}');
+    assert.equal((await blk({ vid: 'c'.repeat(32) }, 'wrong')).status, 404);
+    assert.equal((await blk({ vid: 'xyz' })).status, 400);
+    assert.equal((await blk({ vid: 'C'.repeat(32) })).status, 200);
+    assert.equal(store.get(`statsblock:${'c'.repeat(32)}`), '1');
+    assert.ok(!store.has(`cookieconsent:${'c'.repeat(32)}`), 'proof deleted on erasure'); }
 
   // rollup: Monday 12.10.2026 sums the week 05.–11.10. (Berlin)
   const now = Date.parse('2026-10-12T01:10:00Z');
   const sqls = [];
   const realFetch = globalThis.fetch;
+  const A = 'a'.repeat(32), B = 'b'.repeat(32), C = 'c'.repeat(32);
   globalThis.fetch = async (url, init = {}) => {
     assert.equal(String(url), 'https://api.cloudflare.com/client/v4/accounts/acc123/analytics_engine/sql');
     assert.equal(init.headers.Authorization, 'Bearer tok');
     sqls.push(init.body);
+    // with consent (01.12.2026): A visits 3 times and buys, B visits and calculates, C only answers the banner
+    if (init.body.includes("blob5 != ''")) return new Response(JSON.stringify({ data: [
+      { blob5: A, blob1: 'visit', n: '3' }, { blob5: A, blob1: 'order', n: '1' }, { blob5: A, blob1: 'checkout', n: '1' }, { blob5: A, blob1: 'paid', n: '1' },
+      { blob5: B, blob1: 'visit', n: '1' }, { blob5: B, blob1: 'calc', n: '2' }, { blob5: C, blob1: 'consent', n: '1' }, { blob5: 'evil', blob1: 'paid', n: '1' },
+      { blob5: A, blob1: 'form', blob2: 'strip', blob3: 'details', n: '1' }, { blob5: A, blob1: 'form', blob2: 'strip', blob3: 'consents', n: '1' },
+      { blob5: B, blob1: 'form', blob2: 'strip', blob3: 'details', n: '1' }, { blob5: B, blob1: 'signup', blob2: 'newsletter', n: '1' },
+    ] }));
+    // A's history: first point 30.09. (before the week), one visit after paying does not count
+    if (init.body.includes('blob5 IN')) return new Response(JSON.stringify({ data: [
+      { blob5: A, blob1: 'consent', timestamp: '2026-09-30 18:00:00' }, { blob5: A, blob1: 'visit', blob2: 'ig', blob6: 'leo', timestamp: '2026-10-02 09:00:00' },
+      { blob5: A, blob1: 'signup', blob2: 'guide', timestamp: '2026-10-03 10:00:00' },
+      { blob5: A, blob1: 'visit', timestamp: '2026-10-06 09:00:00' }, { blob5: A, blob1: 'paid', timestamp: '2026-10-07 20:00:00' },
+      { blob5: A, blob1: 'visit', timestamp: '2026-10-08 09:00:00' },
+    ] }));
     return new Response(JSON.stringify({ data: [
+      { blob1: 'consent', blob2: 'all', blob3: '', blob4: 'v1-2026-12-01', n: '4' }, { blob1: 'consent', blob2: 'necessary', blob3: '', n: '9' },
+      { blob1: 'order', blob2: 'strip', n: '5' }, { blob1: 'checkout', blob2: 'maxi', n: '2' }, { blob1: 'checkout', blob2: 'tw', n: '1' }, { blob1: 'paid', blob2: 'order', n: '2' },
+      { blob1: 'signup', blob2: 'guide', n: '3' }, { blob1: 'form', blob2: 'strip', blob3: 'questions', n: '2' }, { blob1: 'form', blob2: 'tw', blob3: 'bogus', n: '9' },
+      { blob1: 'visit', blob2: 'ig', blob3: 'DE', blob4: 'en', blob6: 'leo', n: '4' }, { blob1: 'visit', blob2: 'direct', blob3: 'DE', blob4: 'en', blob6: 'leo', n: '1' },
+      { blob1: 'visit', blob2: 'ig', blob3: 'DE', blob4: 'en', blob6: 'anna-mueller', n: '1' }, { blob1: 'visit', blob2: 'tt', blob3: 'DE', blob4: 'en', blob6: 'x', n: '1' },
       { blob1: 'visit', blob2: 'ig', blob3: 'DE', blob4: 'de', n: '10' }, { blob1: 'visit', blob2: 'ig', blob3: 'LU', blob4: 'en', n: '1' }, { blob1: 'visit', blob2: 'ig', blob3: 'AT', n: '1' },
       { blob1: 'visit', blob2: 'tt', blob3: 'AT', n: 3 }, { blob1: 'visit', blob2: 'direct', blob3: 'DE', n: '30' }, { blob1: 'visit', blob2: 'direct', blob3: 'AT', n: '1' },
       { blob1: 'visit', blob2: 'direct', blob3: '', n: '6' }, { blob1: 'visit', blob2: 'direct', blob3: 'US', n: '3' },
@@ -665,16 +748,30 @@ console.log('newsletter ok');
   assert.equal(r.week, '2026-10-05');
   // source summed over all countries; country summed over all sources (never crossed); AT 1+3+1 = 5 stays, LU 1 and US 3 below 5;
   // points without country (before 09.10.2026) count as XX
-  assert.deepEqual(JSON.parse(store.get('stats:week:2026-10-05')), { visit: { ig: 12, tt: 3, direct: 40 }, click: { mini: 0, maxi: 7, ultra: 0 },
-    lang: { en: 45, de: 10 }, country: { DE: 40, AT: 5, XX: 6 }, countryOther: { visits: 4, countries: 2 },
+  assert.deepEqual(JSON.parse(store.get('stats:week:2026-10-05')), { visit: { ig: 17, tt: 4, direct: 41 }, click: { mini: 0, maxi: 7, ultra: 0 },
+    lang: { en: 52, de: 10 }, country: { DE: 47, AT: 5, XX: 6 }, countryOther: { visits: 4, countries: 2 },
     // calculator: total, by hour and by country separately; US 2 and GB 1 below 5; a bad hour is left out of the hour list only
-    calc: { total: 10, hour: { '21': 6, '09': 3 }, country: { DE: 7 }, countryOther: { uses: 3, countries: 2 } } });
+    calc: { total: 10, hour: { '21': 6, '09': 3 }, country: { DE: 7 }, countryOther: { uses: 3, countries: 2 } },
+    consent: { all: 4, necessary: 9 }, order: { strip: 5, tw: 0 }, checkout: { mini: 0, maxi: 2, ultra: 0, tw: 1 }, paid: { order: 2 },
+    // post links only with ig/tt, form sections only known ones (01.12.2026)
+    // a tag under 3 visits a week (a made-up link with a name) only goes into "other"
+    signup: { newsletter: 0, guide: 3 }, tag: { 'ig-leo': 4, other: 2 }, form: { 'strip:questions': 2 },
+    // 2 numbers: a bad one left out, C is on the block list (erasure, set above); the per-order list is not part of the permanent week
+    people: { total: 2, visits: 4, steps: { visit: 2, calc: 1, click: 0, signup: 1, order: 1, form: 2, checkout: 1, paid: 1 },
+      form: { 'strip:details': 2, 'strip:consents': 1 } } });
+  // A: 2 visits before paying, 7 days from the first point (30.09. 18:00 → 07.10. 20:00), first came via the post link ig-leo,
+  // signed up for the guide before; kept apart, 92 days
+  assert.deepEqual(JSON.parse(store.get('stats:buyers:2026-10-05')), [{ visits: 2, days: 7, firstSource: 'ig-leo', signup: true }]);
+  assert.ok(!store.get('stats:week:2026-10-05').includes(A) && !store.get('stats:buyers:2026-10-05').includes(A), 'the numbers themselves are never kept');
+  assert.equal(sqls.length, 3);
+  assert.ok(sqls[2].includes(`blob5 IN ('${A}')`) && !sqls[2].includes('evil'), 'history only for valid buyers');
   assert.ok(sqls[0].includes('GROUP BY blob1, blob2, blob3, blob4'));
+  assert.ok(sqls[0].includes(`AND blob5 NOT IN ('${'c'.repeat(32)}')`), 'a blocked number is left out of the weekly sums too');
   const from = Date.parse('2026-10-04T22:00:00Z') / 1000;
   assert.ok(sqls[0].includes(`toDateTime(${from})`) && sqls[0].includes(`toDateTime(${from + 7 * 86400})`), 'Berlin week bounds');
   assert.ok(sqls[0].includes('FROM astrostrip_stats'));
   assert.deepEqual(await runStatsRollup(senv, now + 3600000), { skipped: 'stats:week:2026-10-05' }, 'second run the same week skips');
-  assert.equal(sqls.length, 1);
+  assert.equal(sqls.length, 3);
   assert.ok((await runStatsRollup({ ...senv, CF_ACCOUNT_ID: '' }, now + 7 * 86400000)).skipped, 'not configured: skipped');
   globalThis.fetch = async () => new Response('denied', { status: 403 });
   assert.deepEqual(await runStatsRollup(senv, now + 7 * 86400000), { error: 'denied' });
@@ -685,8 +782,8 @@ console.log('newsletter ok');
   const c = await runStatsRollup(senv, Date.parse('2026-10-26T01:10:00Z'));
   assert.equal(c.week, '2026-10-19');
   assert.deepEqual(c.caughtUp, ['2026-10-12'], 'missing KW 42 filled, KW 41 kept, nothing before 05.10.');
-  assert.equal(sqls.length - before2, 2);
-  assert.equal(JSON.parse(store.get('stats:week:2026-10-05')).visit.ig, 12, 'existing week not overwritten');
+  assert.equal(sqls.length - before2, 4, 'two weeks, sums and numbers each');
+  assert.equal(JSON.parse(store.get('stats:week:2026-10-05')).visit.ig, 17, 'existing week not overwritten');
   assert.equal(JSON.parse(store.get('stats:week:2026-10-12')).visit.ig, 2);
   assert.deepEqual(await runStatsRollup(senv, Date.parse('2026-10-26T02:10:00Z')), { skipped: 'stats:week:2026-10-19' }, 'nothing left: no caughtUp');
   // hourly catch-up with outcome for the report (26.10.2026): nothing to do writes nothing, every real outcome is kept
@@ -735,10 +832,28 @@ console.log('newsletter ok');
   assert.deepEqual(oldest, { week: oldest.week, visit: {}, click: {} });
   assert.equal((await (await read('?key=readkey&weeks=99')).json()).weeks.length, 12, 'at most 12 weeks');
   assert.equal((await (await read('?key=readkey&weeks=abc')).json()).weeks.length, 1);
-  // the page's counter script: same endpoint, no cookie, no storage
+  // the page's counter script goes through assets/consent.js; no cookie or storage on the start page itself
   const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-  assert.ok(page.includes("fetch('/api/stat'"));
+  assert.ok(page.includes('window.astrostripStat(body)') && !page.includes("fetch('/api/stat'"));
   assert.ok(!/document\.cookie|localStorage|sessionStorage/.test(page), 'no cookie or browser storage on the start page');
+  // cookie banner (Sandra, 01.12.2026): the only cookies are the choice and, with consent, the number; both 90 days;
+  // the number only after "all"; both buttons built the same way; every page with a footer loads it and has the settings button
+  { const cj = readFileSync(new URL('../public/assets/consent.js', import.meta.url), 'utf8');
+    assert.ok(cj.includes("var CHOICE = 'astrostrip_consent', ID = 'astrostrip_id', DAYS = 90;"));
+    assert.ok(!/localStorage|sessionStorage/.test(cj), 'consent.js: cookies only');
+    assert.ok(cj.includes("if (choice() !== 'all') return null;"), 'number only with consent');
+    assert.ok(cj.includes("if (c === 'all') { v = newId();"), 'a new number with every consent (never older than 90 days)');
+    assert.ok(cj.includes("if (choice() !== 'all' && cookie(ID) !== null) setCookie(ID, '', 0);"), 'a number without valid consent is deleted');
+    assert.ok(cj.includes("referrerPolicy: 'no-referrer'"), 'the thanks page address (order number) never travels with a count');
+    assert.ok(cj.includes("[['all', T.all], ['necessary', T.necessary]].forEach"), 'two buttons, same element and class');
+    assert.ok(/all: 'Alle zustimmen', necessary: 'Nur notwendige'/.test(cj) && /all: 'Accept all', necessary: 'Necessary only'/.test(cj));
+    for (const p of ['index', 'order', 'thanks', 'transit-weekly', 'newsletter', 'guide', 'degrees', 'datenschutz', 'impressum', 'terms', 'cancellation', 'withdraw', 'cancel',
+      'de/index', 'de/order', 'de/thanks', 'de/transit-weekly', 'de/newsletter', 'de/guide', 'de/degrees']) {
+      const h = readFileSync(new URL(`../public/${p}.html`, import.meta.url), 'utf8');
+      assert.ok(/<script src="(\.\.\/)?assets\/consent\.js"><\/script>/.test(h), `${p}: consent.js`);
+      assert.ok(h.indexOf('consent.js') < h.indexOf('</head>'), `${p}: consent.js in the head, before the page scripts`);
+      assert.ok(h.includes('data-cookie-settings>'), `${p}: cookie settings in the footer`);
+    } }
   // the only browser storage: the language choice of assets/lang.js (privacy policy § 4), one key, "en" or "de"
   const langJs = readFileSync(new URL('../public/assets/lang.js', import.meta.url), 'utf8');
   assert.deepEqual([...new Set(langJs.match(/localStorage\.\w+/g))].sort(), ['localStorage.getItem', 'localStorage.setItem']);
@@ -1020,11 +1135,14 @@ console.log('newsletter ok');
     const up = (b, k = 'up_key_test') => worker.fetch(req('/api/tw-texts', 'POST', b, { Authorization: `Bearer ${k}` }), env);
     assert.equal((await up({ order: B.order, action: 'status' }, 'wrong')).status, 404, 'wrong key = 404');
     assert.equal((await worker.fetch(req('/api/tw-texts', 'POST', { order: B.order }), env)).status, 404, 'no key = 404');
+    // fixed "today" (Sun 01.11.2026): "missing" lists only weeks not yet over, with the real date the test went stale on 16.11.2026 (Rechtscheck 01.12.2026)
+    const realNowUp = Date.now; Date.now = () => Date.parse('2026-11-01T12:00:00Z');
     let r = await up({ order: B.order, texts: [
       { area: 'love', week: 1, sendAt: ny7('2026-11-02'), text: md }, { area: 'work', week: 1, sendAt: ny7('2026-11-02'), text: md },
       { area: 'growth', week: 1, sendAt: ny7('2026-11-02'), text: md }, { area: 'love', week: 2, sendAt: ny7('2026-11-02'), text: md },
       { area: 'love', week: 3, sendAt: ny7('2026-11-16'), text: md + ' Write to me@example.com' },
     ] });
+    Date.now = realNowUp;
     let o = await r.json();
     assert.equal(r.status, 200); assert.deepEqual(o.stored, ['love Woche 1', 'work Woche 1']);
     assert.equal(o.skipped.length, 3); assert.match(o.skipped.join(), /nicht gebucht/); assert.match(o.skipped.join(), /Versandzeit passt nicht/); assert.match(o.skipped.join(), /E-Mail-Adresse/);
