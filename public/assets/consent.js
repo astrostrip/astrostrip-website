@@ -7,7 +7,9 @@
 // Both cookies last 90 days; then the banner asks again. Proof of consent: worker.js, KV cookieconsent:, 190 days.
 // Loaded in the <head> of every page (not deferred), so window.astrostripStat exists before the page scripts run.
 (function () {
-  var VERSION = 'v1-2026-12-01'; // banner wording; a new wording asks everyone again
+  // banner wording; a new wording asks everyone again. v1-2026-12-01 was live briefly with „Nur notwendige“ (5a08b37d),
+  // v2-2026-12-01 = „Ablehnen“ / „Reject“ (56d2fa70); bumped so everyone who answered v1 is asked again
+  var VERSION = 'v2-2026-12-01';
   var CHOICE = 'astrostrip_consent', ID = 'astrostrip_id', DAYS = 90;
   var de = document.documentElement.lang === 'de';
 
