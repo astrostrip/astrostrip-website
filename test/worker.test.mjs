@@ -625,7 +625,7 @@ console.log('newsletter ok');
     CF_ACCOUNT_ID: 'acc123', CF_ANALYTICS_READ_TOKEN: 'tok', STATS_READ_KEY: 'readkey',
   };
   // the number comes from the consent cookie only (Soraya, 01.12.2026); a body vid stands for that cookie here
-  const stat = (b, raw, cf = { country: 'DE' }) => { const q = new Request('https://astrostrip.com/api/stat', { method: 'POST', body: raw ?? JSON.stringify(b), headers: { 'CF-Connecting-IP': '9.9.9.9', ...(b?.vid && /^[a-f0-9]{32}$/.test(b.vid) ? { Cookie: `astrostrip_consent=all.v2-2026-12-01; astrostrip_id=${b.vid}` } : {}) } }); Object.defineProperty(q, 'cf', { value: cf }); return worker.fetch(q, senv); };
+  const stat = (b, raw, cf = { country: 'DE' }) => { const q = new Request('https://astrostrip.com/api/stat', { method: 'POST', body: raw ?? JSON.stringify(b), headers: { 'CF-Connecting-IP': '9.9.9.9', ...(b?.vid && /^[a-f0-9]{32}$/.test(b.vid) ? { Cookie: `astrostrip_consent=all.v4-2026-12-03; astrostrip_id=${b.vid}` } : {}) } }); Object.defineProperty(q, 'cf', { value: cf }); return worker.fetch(q, senv); };
   const vid = 'a'.repeat(32);
   // Sandra, 01.12.2026 „b) Mittelweg“: the browser reports nothing without consent (§ 25 TDDDG, research question 54)
   for (const b of [{ event: 'visit', src: 'ig' }, { event: 'click', card: 'mini' }, { event: 'calc' }, { event: 'order', kind: 'strip' },

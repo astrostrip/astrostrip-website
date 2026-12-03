@@ -9,7 +9,9 @@
 (function () {
   // banner wording; a new wording asks everyone again. v1-2026-12-01 was live briefly with „Nur notwendige“ (5a08b37d),
   // v2-2026-12-01 = „Ablehnen“ / „Reject“ (56d2fa70); bumped so everyone who answered v1 is asked again
-  var VERSION = 'v2-2026-12-01';
+  // v3-2026-12-03 = much shorter first layer, purpose first (Sandra, 03.12.2026: „Kann man den Banner nicht ohne den ganzen Text offen machen“), never live
+  // v4-2026-12-03 = „Mini-Fassung“ without Sandra's name (Sandra, 03.12.2026: „Ok dann die Mini Fassung (aber ohne direkt meinen Namen falls möglich)“)
+  var VERSION = 'v4-2026-12-03';
   var CHOICE = 'astrostrip_consent', ID = 'astrostrip_id', DAYS = 90;
   var de = document.documentElement.lang === 'de';
 
@@ -68,9 +70,11 @@
 
   var T = de ? {
     label: 'Cookie-Einstellungen',
-    // first layer (Sandra, 01.12.2026: „Kurzfassung bauen“): who asks, what for, where, how long, how to change; the full
-    // text opens with „Mehr erfahren“ in the same bar, before any choice
-    short: 'Bei astro.strip (Sandra Willuweit, Hamburg) zählen wir auf unserem Server, wie viele Besucherinnen kommen, sich für den Newsletter anmelden und bestellen, ohne Namen und ohne E-Mail-Adresse. Dürfen wir zusätzlich ein Cookie mit einer Zufallsnummer setzen? Dann erkennt unser Server, ob du schon einmal hier warst, und dein Browser meldet uns außerdem, was du dir ansiehst: dass du den Rechner benutzt (nie deine Geburtsdaten), welche Beispiel-Readings du anklickst und wie weit du im Bestellformular kommst (nie, was du eingibst). So sehen wir auch, über welchen Instagram- oder TikTok-Post spätere Käuferinnen ursprünglich kamen. Mit deinem Namen oder deiner E-Mail-Adresse verbinden wir die Nummer nie, und für Werbung nutzen wir sie nicht. Die Einträge mit der Nummer speichert Cloudflare (USA), bei dem unsere Website liegt, bis zu drei Monate; das Cookie selbst löscht dein Browser nach 90 Tagen. Lehnst du ab, zählt unser Server weiter nur Besuche, Anmeldungen und Bestellungen wie oben, ohne Zufallsnummer, und die Seite funktioniert genauso wie mit Zustimmung. Deine Wahl kannst du jederzeit unter „Cookie-Einstellungen“ unten auf jeder Seite ändern; ein Widerruf gilt für die Zukunft.',
+    // first layer = only what DSK-OH Rn. 119 and Art. 7(3) need (Sandra, 03.12.2026 „Mini Fassung“, Soraya: no Muss): who
+    // (brand; name and address one tap away via the legal-notice link), what for (post -> later order, use of the site),
+    // never name or typed input, Cloudflare (USA), change any time with effect from then on. Number, durations, proof and
+    // what rejecting does are in the full text, which opens below with „Mehr erfahren“ in the same bar, before any choice
+    short: 'Darf astro.strip in deinem Browser ein Cookie speichern und deine Besuche damit zählen? Mit dem Cookie sehen wir, über welchen Instagram- oder TikTok-Post du kamst, wie du die Seite nutzt und ob du später bestellst. Deinen Namen und das, was du eintippst, sehen wir dabei nicht. Diese Zählungen liegen bei unserem Hosting-Anbieter Cloudflare (USA). Ändern kannst du das jederzeit unten auf jeder Seite unter „Cookie-Einstellungen“, mit Wirkung ab dann.',
     expand: 'Mehr erfahren', collapse: 'Weniger anzeigen',
     text: 'Dürfen wir dich mit einem Cookie wiedererkennen, wenn du wiederkommst? Ohne Zustimmung zählt nur unser Server, was er ohnehin erfährt, wenn er dir eine Seite schickt oder ein Formular annimmt: Besuche der Startseite, Anmeldungen zum Newsletter oder zum kostenlosen Leitfaden und die Schritte einer Bestellung. Wählst du „Alle zustimmen“, speichert dein Browser eine Zufallsnummer und schickt sie bei jedem Aufruf unserer Seiten mit; unser Server hängt sie an seine Einträge. Außerdem meldet dein Browser uns dann, dass du den Rechner benutzt hast (ohne deine Geburtsdaten), welche Beispiel-Readings du anklickst und welche Abschnitte des Bestellformulars du anklickst, aber nie, was du eingibst. Bei Besuchen und Rechner-Nutzungen schätzt Cloudflare aus deiner IP-Adresse das Land; bei Besuchen speichern wir dazu die (geschätzte) Sprache der Seite, beim Rechner die Uhrzeit der Nutzung. Mit der Nummer sehen wir, wie viele verschiedene Besucherinnen kommen, über welchen Instagram- oder TikTok-Post spätere Käuferinnen kamen, was sie sich ansehen und nach wie vielen Besuchen sie bestellen. Mit deinem Namen oder deiner E-Mail-Adresse verbinden wir die Nummer nie, und für Werbung nutzen wir sie nicht. Die einzelnen Zählungen mit der Nummer liegen bis zu drei Monate bei unserem Hosting-Anbieter Cloudflare (USA); das Cookie selbst löscht dein Browser nach 90 Tagen. Deine Zustimmung bewahren wir als Nachweis 190 Tage auf. Lehnst du ab, zählt nur unser Server weiter, ohne Zufallsnummer, und dein Browser meldet uns nichts. Stimmst du auf der Startseite zu, meldet dein Browser mit der Zustimmung auch, über welchen Link du gekommen bist. Deine Wahl kannst du jederzeit unter „Cookie-Einstellungen“ unten auf jeder Seite ändern; ein Widerruf gilt für die Zukunft.',
     more: 'Mehr in der Datenschutzerklärung.', imprint: 'Wer wir sind: Impressum.',
@@ -78,7 +82,7 @@
     all: 'Alle zustimmen', necessary: 'Ablehnen',
   } : {
     label: 'Cookie settings',
-    short: 'At astro.strip (Sandra Willuweit, Hamburg) our server counts how many visitors come, sign up for the newsletter and order, without names or email addresses. May we also set a cookie with a random number? Then our server can tell whether you have been here before, and your browser also tells us what you look at: that you use the calculator (never your birth data), which sample readings you click and how far you get in the order form (never what you type). This also shows us which Instagram or TikTok post later customers originally came from. We never link the number to your name or email address, and we do not use it for advertising. Cloudflare (USA), where our website is hosted, stores the entries with the number for up to three months; your browser deletes the cookie itself after 90 days. If you click Reject, our server still counts visits, signups and orders as above, but without a random number, and the site works just as it does with consent. You can change your choice at any time under “Cookie settings” at the bottom of every page; withdrawing your consent applies from then on.',
+    short: 'May astro.strip store a cookie in your browser and count your visits with it? With the cookie we see which Instagram or TikTok post brought you here, how you use the site and whether you order later. We do not see your name or anything you type this way. These counts are stored by our website host Cloudflare (USA). You can change this at any time under “Cookie settings” at the bottom of every page; the change applies from then on.',
     expand: 'Learn more', collapse: 'Show less',
     text: 'May we use a cookie to recognise you when you come back? Without consent, only our server counts what it learns anyway when it sends you a page or receives a form: visits to the home page, signups for the newsletter or the free guide, and the steps of an order. If you choose “Accept all”, your browser keeps a random number and sends it with every request to our pages; our server adds it to its entries. Your browser then also tells us that you used the calculator (without your birth data), which sample readings you click and which sections of the order form you click into, but never what you type. For visits and calculator uses, Cloudflare estimates your country from your IP address; for visits we also store the (estimated) page language, for the calculator the time of use. With the number we can see how many different visitors come, which Instagram or TikTok post later customers came from, what they look at and after how many visits they order. We never link the number to your name or email address, and we do not use it for advertising. The individual records with the number stay with our hosting provider Cloudflare (USA) for up to three months; your browser deletes the cookie itself after 90 days. We keep a record of your consent for 190 days as proof. If you click Reject, only our server keeps counting, without a random number, and your browser reports nothing to us. If you agree on the home page, your browser also reports with your consent which link brought you there. You can change your choice at any time under “Cookie settings” at the bottom of every page; withdrawing your consent applies from then on.',
     more: 'More in the privacy notice.', imprint: 'Who we are: legal notice.',
@@ -111,6 +115,10 @@
     body.textContent = T.short;
     p.appendChild(body);
     p.appendChild(document.createTextNode(' '));
+    var extra = document.createElement('p'); // second layer below the first, so the short text stays in view (Soraya, 03.12.2026)
+    extra.className = 'consent-full';
+    extra.textContent = T.text;
+    extra.hidden = true;
     var more = document.createElement('button'); // full text in place, no extra page, before any choice
     more.type = 'button';
     more.className = 'consent-more';
@@ -118,7 +126,7 @@
     more.textContent = T.expand;
     more.addEventListener('click', function () {
       var full = more.getAttribute('aria-expanded') !== 'true';
-      body.textContent = full ? T.text : T.short;
+      extra.hidden = !full;
       more.textContent = full ? T.collapse : T.expand;
       more.setAttribute('aria-expanded', String(full));
       pad();
@@ -145,6 +153,7 @@
       row.appendChild(b);
     });
     box.appendChild(p);
+    box.appendChild(extra);
     // with consent: show the own number, so it can be quoted for access or erasure (Art. 11(2), 15, 17 GDPR; research question 53)
     var own = id();
     if (own) { var n = document.createElement('p'); n.className = 'consent-id'; n.textContent = T.mine + own; box.appendChild(n); }

@@ -1843,7 +1843,7 @@ function statWrite(env, blobs, vid = '', extra = '') {
 
 // Banner wording; must equal VERSION in public/assets/consent.js (test). The number in the cookie counts only with this
 // exact consent, the same rule as consent.js.
-export const STAT_CONSENT_VERSION = 'v2-2026-12-01';
+export const STAT_CONSENT_VERSION = 'v4-2026-12-03';
 export function statVidFromCookie(request) {
   const c = request.headers.get('Cookie') || '';
   const choice = c.match(/(?:^|;\s*)astrostrip_consent=([^;]*)/);
